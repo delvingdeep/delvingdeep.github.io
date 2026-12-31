@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Doshi, roboticist</title>
+<meta name="description" content="Deep Doshi leads work on robotics foundation models at Trener Robotics, and spent eight years on self-driving perception at Valeo.">
+<meta property="og:title" content="Deep Doshi, roboticist">
+<meta property="og:description" content="Robotics foundation models, self-driving perception, and a few things you can poke.">
+<link rel="canonical" href="https://delvingdeep.github.io/">
+<meta property="og:url" content="https://delvingdeep.github.io/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<header class="hero" id="top">
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#research">Research</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="intro">
+    <h1>Deep Doshi</h1>
+    <p>I build robot learning and world models for industrial robots at Trener Robotics. Before that, I spent eight years at Valeo teaching cars to see, hear and park.</p>
+  </div>
+  <div class="stage" id="stage">
+    <svg id="arm" role="img" aria-label="A robot arm on a workbench with four blocks spelling DEEP"></svg>
+    <div class="controls">
+      <button id="stack" type="button">Stack the blocks</button>
+      <p id="say" role="status">Click a block to pick it up, then click where it should go.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="work" class="band">
+    <h2>Work you can poke</h2>
+
+    <article class="wide">
+      <svg id="teleop" class="demo field" viewBox="0 0 900 420" role="img" aria-label="A small leader arm being copied by a larger follower arm"></svg>
+      <div class="text">
+        <div>
+          <h3>Foundation models for robots</h3>
+          <p class="meta">Trener Robotics, since 2026</p>
+        </div>
+        <p>I lead work on a robotics foundation model for the AI and perception team. The field’s big idea is that a robot can learn general skills from examples, so nobody has to program every task by hand. One way to make those examples is shown here: a person leads, the robot copies, and the motion is recorded.</p>
+        <p class="try">Move over the picture to lead.</p>
+      </div>
+    </article>
+
+    <div class="pair">
+      <article>
+        <svg id="park" class="demo red" viewBox="0 0 600 420" role="img" aria-label="A car in a parking lot, driving itself into free spots"></svg>
+        <div class="text">
+          <div>
+            <h3>Cars that park themselves</h3>
+            <p class="meta">Valeo, 2018 to 2026</p>
+          </div>
+          <p>Finding a gap isn’t enough: the car has to know whether a spot is regular, electric or accessible. I built real-time models that find and classify spots from surround-view cameras, and co-wrote a paper on it.</p>
+          <p class="try">Click a free spot to park there. <a href="https://arxiv.org/abs/2310.12997">Read the paper</a></p>
+        </div>
+      </article>
+      <article>
+        <svg id="mcl" class="demo deep" viewBox="0 0 600 420" role="img" aria-label="A cloud of particles converging on a robot’s position"></svg>
+        <div class="text">
+          <div>
+            <h3>Knowing where you are</h3>
+            <p class="meta">Localisation and mapping</p>
+          </div>
+          <p>I’m a co-inventor on a patent application for camera-based localisation and live map updates. This demo uses a classic method, the particle filter: hundreds of guesses, and only the ones that fit the landmarks survive.</p>
+          <p class="try">Click anywhere to kidnap the robot. <a href="https://github.com/delvingdeep/kalman-filters">See my C++ version</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="experience" class="band">
+    <h2>Experience</h2>
+    <ul class="list jobs">
+      <li><div class="plain"><b>Trener Robotics</b><span>Staff ML engineer, leading AI and perception work for industrial robots.</span><i>2026 to now</i></div>
+        <ul class="tiles three">
+          <li><svg class="pic" data-art="pose"></svg>Real-time 6DoF pose estimation: where an object is and which way it’s turned</li>
+          <li><svg class="pic" data-art="policy"></svg>Training robot learning policies for manipulation</li>
+          <li><svg class="pic" data-art="trener"></svg>World models that let a robot predict what happens next</li>
+        </ul></li>
+      <li><div class="plain"><b>Valeo</b><span>From research engineer to segment technology lead.</span><i>2018 to 2026</i></div>
+        <ul class="tiles five">
+          <li><svg class="pic" data-art="perception"></svg>End-to-end perception for detection, tracking and mapping</li>
+          <li><svg class="pic" data-art="language"></svg>Vision language models for understanding city driving</li>
+          <li><svg class="pic" data-art="gesture"></svg>Reading the hand gestures of traffic controllers</li>
+          <li><svg class="pic" data-art="sound"></svg>The company’s first model for recognising and locating urban sounds</li>
+          <li><svg class="pic" data-art="light"></svg>Traffic light detection, 40% more accurate than the previous system</li>
+        </ul></li>
+      <li><div><svg class="pic" data-art="depth"></svg><b>Dura Automotive</b><span>AI software engineer. Depth from cameras alone, sensor fusion and lane detection.</span><i>2018</i></div></li>
+      <li><div><svg class="pic" data-art="kiwi"></svg><b>Kiwibot</b><span>Robotics software engineer. Perception for the first Kiwibot, with the founding team.</span><i>2017</i></div></li>
+    </ul>
+  </section>
+
+  <section id="research" class="band">
+    <h2>Papers and patents</h2>
+    <h3>Papers</h3>
+    <ul class="list">
+      <li><a href="https://arxiv.org/abs/2310.12997"><svg class="pic" data-art="surround"></svg><b>Parking spot classification based on surround view camera system</b><span>Regular, electric or accessible, from four fisheye cameras. SPIE Applications of Machine Learning</span><i>2023</i></a></li>
+    </ul>
+    <h3>Granted patents</h3>
+    <ul class="list">
+      <li><a href="https://patents.google.com/patent/US12789789B2/en"><svg class="pic" data-art="hill"></svg><b>Automatic tire orientation on a sloped roadway</b><span>A parking sensor system that turns the wheels the right way on a hill. US&nbsp;12,789,789</span><i>2026</i></a></li>
+      <li><a href="https://patents.google.com/patent/US12437554B2/en"><svg class="pic" data-art="siren"></svg><b>Detecting emergency vehicles</b><span>Listening with microphones and looking with cameras, together. US&nbsp;12,437,554</span><i>2025</i></a></li>
+    </ul>
+    <h3>Patent applications</h3>
+    <ul class="tiles">
+      <li><svg class="pic" data-art="grid"></svg>Occupancy grid based dynamic firing of ultrasonic sensors <i>18/973,536</i></li>
+      <li><svg class="pic" data-art="nearfield"></svg>Ultrasonic sensor-based near field vigilant system <i>19/024,679</i></li>
+      <li><svg class="pic" data-art="blend"></svg>Enhancing images by blending infrared and optical features <i>19/008,820</i></li>
+      <li><svg class="pic" data-art="bev"></svg>Hybrid architecture of birds-eye view features and pixels for autonomous driving perception <i>18/405,588</i></li>
+      <li><svg class="pic" data-art="map"></svg>Camera based localization, mapping, and map live update concept <i>18/405,459</i></li>
+      <li><svg class="pic" data-art="arrow"></svg>Correct driving direction from lane marked arrows <i>18/405,108</i></li>
+      <li><svg class="pic" data-art="spots"></svg>Estimating parking spot availability <i>18/600,944</i></li>
+      <li><svg class="pic" data-art="strategy"></svg>Smart parking strategy for automated vehicles <i>18/352,715</i></li>
+    </ul>
+    <p class="more"><a href="https://scholar.google.com/citations?user=pNEB9noAAAAJ">Everything on Google Scholar</a></p>
+  </section>
+
+  <section id="before" class="field">
+    <div class="band">
+      <h2>It started with badminton</h2>
+      <svg id="rally" viewBox="0 0 900 300" role="img" aria-label="Two robots playing badminton"></svg>
+      <p class="try">Click the court for a smash.</p>
+      <div class="story">
+        <div>
+          <button id="me" type="button" aria-pressed="false" aria-label="Photo of Deep Doshi. Bring it into focus">
+            <img src="me.webp" width="900" height="975" alt="Deep Doshi" loading="lazy">
+            <canvas width="900" height="975"></canvas>
+          </button>
+          <p class="try">Hover or tap to bring me into focus.</p>
+        </div>
+        <div>
+        <p>In 2015 I led a team of 20 building robots that played doubles badminton for ABU Robocon. We won Best Idea and finished in the top six in India. Mechatronics at Ganpat University led to a master’s in electrical engineering at Michigan Tech.</p>
+        <p>I still enter contests. In 2026 I worked on industrial tasks with a two-armed robot at RoboHack. <a href="https://github.com/delvingdeep/robohack">The code is on GitHub</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" class="band">
+  <div class="foot">
+  <div>
+  <h2>Building something that moves?</h2>
+  <p>I’d like to hear about it.</p>
+  <div class="links">
+    <a class="button" href="mailto:deeplearningdoshi@gmail.com">Email me</a>
+    <a href="https://www.linkedin.com/in/deepdoshi">LinkedIn</a>
+    <a href="https://scholar.google.com/citations?user=pNEB9noAAAAJ">Google Scholar</a>
+    <a href="https://github.com/delvingdeep">GitHub</a>
+  </div>
+  </div>
+  <svg id="pal" viewBox="0 0 360 300" role="img" aria-label="A small delivery robot waving"></svg>
+  </div>
+</footer>
+<script src="art.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
