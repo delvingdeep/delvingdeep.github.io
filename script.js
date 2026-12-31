@@ -321,6 +321,42 @@ const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixT
   });
 }
 
+/* ---------- Playground: loads only when someone starts it ---------- */
+{
+  const box = $('play'), canvas = box.querySelector('canvas'), still = box.querySelector('img'), go = $('play-go'), say = $('play-say'), extra = $('play-buttons');
+  const tabs = [...$('play-tabs').children];
+  const about = {
+    arm: ['An arm that picks up a block and holds it wherever you point.', 'Click anywhere to move the target, or click the block to knock it away.'],
+    racket: ['An arm that keeps a ball in the air, at the height you choose. It would have been handy in 2015.', 'Click above the racket to set the height, or click the ball to knock it.'],
+    walker: ['A four-legged robot that walks where you send it and catches itself when shoved.', 'Click the floor to send it there, or click the robot to shove it.'],
+  };
+  let robots, on = false, name = 'arm', turn = 0;
+  const words = () => { $('play-what').textContent = about[name][0]; say.textContent = about[name][1]; };
+  const run = v => { on = v; robots.play(v); extra.lastChild.textContent = v ? 'Pause' : 'Carry on'; };
+  const button = (text, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); extra.append(b); };
+  const oops = e => { console.warn('Playground:', e); say.textContent = 'The robots couldn’t load here. They need WebGL and a connection.'; };
+  async function show() {
+    const mine = ++turn, acts = await robots.show(name);
+    if (mine !== turn) return;
+    extra.replaceChildren(); extra.hidden = false;
+    for (const [text, act] of acts) button(text, () => { if (!on) run(true); act(); });
+    button('Pause', () => run(!on)); run(true);
+  }
+  for (const t of tabs) t.addEventListener('click', () => {
+    name = t.dataset.demo; tabs.forEach(b => b.setAttribute('aria-pressed', b === t)); words();
+    if (robots) show().catch(oops); else still.src = `play/${name}.webp`;
+  });
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Waking them up';
+    try {
+      const { open } = await import('./play/play.js');
+      canvas.hidden = false; robots ??= await open(canvas, t => { say.textContent = t; });
+      await show(); box.classList.add('live'); go.remove(); extra.firstChild.focus({ preventScroll: true });
+    } catch (e) { oops(e); canvas.hidden = true; go.disabled = false; go.textContent = 'Try again'; }
+  });
+  words();
+}
+
 /* ---------- Self-parking car ---------- */
 {
   const svg = $('park'), lane = 210, R = 62, ARC = R * Math.PI / 2, IN = 70;

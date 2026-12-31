@@ -1,0 +1,57 @@
+<mujoco model="picker">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.004" integrator="implicitfast" iterations="8" ls_iterations="10" cone="elliptic" impratio="10"/>
+  <default>
+    <geom contype="0" conaffinity="0" density="600"/>
+    <joint damping="2" armature="0.03"/>
+    <position kp="90" kv="6" forcerange="-50 50"/>
+    <default class="finger"><geom type="box" size=".011 .008 .032" density="600" contype="2" conaffinity="1" friction="1.4 .02 .001" solref=".01 1"/></default>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="2" conaffinity="3" friction=".8 .01 .001"/>
+    <body name="turret" pos="0 0 .09">
+      <joint name="yaw" axis="0 0 1" range="-1.8 1.8"/>
+      <geom type="cylinder" size=".06 .06"/>
+      <body name="upper" pos="0 0 .07">
+        <joint name="shoulder" axis="0 1 0" range="-.9 1.7"/>
+        <geom type="capsule" fromto="0 0 0 0 0 .27" size=".034"/>
+        <body name="fore" pos="0 0 .27">
+          <joint name="elbow" axis="0 1 0" range=".1 2.7"/>
+          <geom type="capsule" fromto="0 0 0 0 0 .24" size=".027"/>
+          <body name="wrist" pos="0 0 .24">
+            <joint name="pitch" axis="0 1 0" range="-.6 2.4" damping="1" armature=".015"/>
+            <geom type="capsule" fromto="0 0 0 0 0 .05" size=".022"/>
+            <geom name="knuckle" type="sphere" size=".034" density="100" contype="2" conaffinity="0"/>
+            <body name="hand" pos="0 0 .07">
+              <joint name="roll" axis="0 0 1" range="-1.7 1.7" damping=".5" armature=".01"/>
+              <geom name="palm" type="box" size=".02 .055 .012" contype="2" conaffinity="1"/>
+              <site name="grip" pos="0 0 .062"/>
+              <body name="left" pos="0 0 .04">
+                <joint name="lslide" type="slide" axis="0 1 0" range=".006 .045" damping="8" armature=".05"/>
+                <geom name="lpad" class="finger"/>
+              </body>
+              <body name="right" pos="0 0 .04">
+                <joint name="rslide" type="slide" axis="0 -1 0" range=".006 .045" damping="8" armature=".05"/>
+                <geom name="rpad" class="finger"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="block" pos=".35 0 .024">
+      <freejoint/>
+      <geom name="block" type="box" size=".024 .024 .024" mass=".06" contype="1" conaffinity="2" friction="1.2 .02 .001" solref=".01 1"/>
+    </body>
+  </worldbody>
+  <equality><joint joint1="lslide" joint2="rslide" polycoef="0 1 0 0 0" solref=".01 1"/></equality>
+  <actuator>
+    <position joint="yaw" ctrlrange="-1.8 1.8"/>
+    <position joint="shoulder" ctrlrange="-.9 1.7" kp="140" kv="9" forcerange="-80 80"/>
+    <position joint="elbow" ctrlrange=".1 2.7"/>
+    <position joint="pitch" ctrlrange="-.6 2.4" kp="40" kv="2" forcerange="-15 15"/>
+    <position joint="roll" ctrlrange="-1.7 1.7" kp="20" kv="1" forcerange="-8 8"/>
+    <position joint="lslide" ctrlrange=".006 .045" kp="600" kv="20" forcerange="-14 14"/>
+  </actuator>
+  <sensor><framepos objtype="site" objname="grip"/><framezaxis objtype="site" objname="grip"/><frameyaxis objtype="site" objname="grip"/></sensor>
+</mujoco>

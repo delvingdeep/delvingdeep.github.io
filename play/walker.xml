@@ -1,0 +1,84 @@
+<mujoco model="walker">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" integrator="implicitfast" iterations="5" ls_iterations="8"/>
+  <default>
+    <geom contype="0" conaffinity="0"/>
+    <joint damping=".5" armature=".01"/>
+    <position kp="35" kv=".6" forcerange="-16 16"/>
+    <default class="touch"><geom contype="1" conaffinity="0" friction=".9 .02 .001" solref=".01 1"/></default>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="0" conaffinity="1" friction=".9 .02 .001"/>
+    <body name="trunk" pos="0 0 .28">
+      <freejoint/>
+      <geom name="trunk" type="box" size=".19 .075 .05" mass="3.2"/>
+      <geom class="touch" type="sphere" pos=".17 .06 0" size=".04" mass="0"/><geom class="touch" type="sphere" pos=".17 -.06 0" size=".04" mass="0"/>
+      <geom class="touch" type="sphere" pos="-.17 .06 0" size=".04" mass="0"/><geom class="touch" type="sphere" pos="-.17 -.06 0" size=".04" mass="0"/>
+      <body name="fl_hip" pos="0.15 0.085 0">
+        <joint name="fl_out" axis="1 0 0" range="-.6 .6"/>
+        <geom type="capsule" fromto="0 0 0 0 0.035 0" size=".032" mass=".3"/>
+        <body name="fl_thigh" pos="0 0.045 0">
+          <joint name="fl_swing" axis="0 1 0" range="-.6 1.9"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".024" mass=".35"/>
+          <body name="fl_shin" pos="0 0 -.15">
+            <joint name="fl_knee" axis="0 1 0" range="-2.4 -.3"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".015" mass=".12"/>
+            <geom name="fl_foot" class="touch" type="sphere" pos="0 0 -.155" size=".022" mass=".04"/>
+            <site name="fl_foot" pos="0 0 -.155"/>
+          </body>
+        </body>
+      </body>
+      <body name="fr_hip" pos="0.15 -0.085 0">
+        <joint name="fr_out" axis="1 0 0" range="-.6 .6"/>
+        <geom type="capsule" fromto="0 0 0 0 -0.035 0" size=".032" mass=".3"/>
+        <body name="fr_thigh" pos="0 -0.045 0">
+          <joint name="fr_swing" axis="0 1 0" range="-.6 1.9"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".024" mass=".35"/>
+          <body name="fr_shin" pos="0 0 -.15">
+            <joint name="fr_knee" axis="0 1 0" range="-2.4 -.3"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".015" mass=".12"/>
+            <geom name="fr_foot" class="touch" type="sphere" pos="0 0 -.155" size=".022" mass=".04"/>
+            <site name="fr_foot" pos="0 0 -.155"/>
+          </body>
+        </body>
+      </body>
+      <body name="bl_hip" pos="-0.15 0.085 0">
+        <joint name="bl_out" axis="1 0 0" range="-.6 .6"/>
+        <geom type="capsule" fromto="0 0 0 0 0.035 0" size=".032" mass=".3"/>
+        <body name="bl_thigh" pos="0 0.045 0">
+          <joint name="bl_swing" axis="0 1 0" range="-.6 1.9"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".024" mass=".35"/>
+          <body name="bl_shin" pos="0 0 -.15">
+            <joint name="bl_knee" axis="0 1 0" range="-2.4 -.3"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".015" mass=".12"/>
+            <geom name="bl_foot" class="touch" type="sphere" pos="0 0 -.155" size=".022" mass=".04"/>
+            <site name="bl_foot" pos="0 0 -.155"/>
+          </body>
+        </body>
+      </body>
+      <body name="br_hip" pos="-0.15 -0.085 0">
+        <joint name="br_out" axis="1 0 0" range="-.6 .6"/>
+        <geom type="capsule" fromto="0 0 0 0 -0.035 0" size=".032" mass=".3"/>
+        <body name="br_thigh" pos="0 -0.045 0">
+          <joint name="br_swing" axis="0 1 0" range="-.6 1.9"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".024" mass=".35"/>
+          <body name="br_shin" pos="0 0 -.15">
+            <joint name="br_knee" axis="0 1 0" range="-2.4 -.3"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -.15" size=".015" mass=".12"/>
+            <geom name="br_foot" class="touch" type="sphere" pos="0 0 -.155" size=".022" mass=".04"/>
+            <site name="br_foot" pos="0 0 -.155"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="fl_out" ctrlrange="-.6 .6"/><position joint="fl_swing" ctrlrange="-.6 1.9"/><position joint="fl_knee" ctrlrange="-2.4 -.3"/>
+    <position joint="fr_out" ctrlrange="-.6 .6"/><position joint="fr_swing" ctrlrange="-.6 1.9"/><position joint="fr_knee" ctrlrange="-2.4 -.3"/>
+    <position joint="bl_out" ctrlrange="-.6 .6"/><position joint="bl_swing" ctrlrange="-.6 1.9"/><position joint="bl_knee" ctrlrange="-2.4 -.3"/>
+    <position joint="br_out" ctrlrange="-.6 .6"/><position joint="br_swing" ctrlrange="-.6 1.9"/><position joint="br_knee" ctrlrange="-2.4 -.3"/>
+  </actuator>
+  <sensor>
+    <framepos objtype="site" objname="fl_foot"/><framepos objtype="site" objname="fr_foot"/><framepos objtype="site" objname="bl_foot"/><framepos objtype="site" objname="br_foot"/>
+  </sensor>
+</mujoco>

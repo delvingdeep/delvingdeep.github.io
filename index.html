@@ -23,6 +23,7 @@
 <header class="hero" id="top">
   <nav aria-label="Main">
     <a href="#work">Work</a>
+    <a href="#playground">Playground</a>
     <a href="#experience">Experience</a>
     <a href="#research">Research</a>
     <a href="#contact">Contact</a>
@@ -80,6 +81,26 @@
         </div>
       </article>
     </div>
+  </section>
+
+  <section id="playground" class="band">
+    <h2>Playground</h2>
+    <p class="lead">Three robots I made up, each run by a small neural network that learned by trial and error. Nobody scripted the moves. The physics is live in your browser, so go ahead and get in the way.</p>
+    <div id="play-tabs" role="group" aria-label="Pick a robot">
+      <button type="button" data-demo="arm" aria-pressed="true">Pick it up</button>
+      <button type="button" data-demo="racket" aria-pressed="false">Keep it up</button>
+      <button type="button" data-demo="walker" aria-pressed="false">Walk this way</button>
+    </div>
+    <div id="play" class="field">
+      <img src="play/arm.webp" width="1600" height="800" alt="" loading="lazy">
+      <canvas role="img" aria-label="Live robot simulation" hidden></canvas>
+      <button id="play-go" type="button">Start the robots</button>
+    </div>
+    <div id="play-ui">
+      <div><p id="play-what"></p><p id="play-say" class="try" role="status"></p></div>
+      <div id="play-buttons" hidden></div>
+    </div>
+    <p class="meta">Trained from scratch on my laptop. Physics by MuJoCo. <a href="play/NOTICES.txt">Open source notices</a></p>
   </section>
 
   <section id="experience" class="band">

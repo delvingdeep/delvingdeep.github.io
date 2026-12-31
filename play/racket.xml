@@ -1,0 +1,43 @@
+<mujoco model="racket_arm">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.0025" integrator="implicitfast" iterations="6" ls_iterations="8" cone="elliptic"/>
+  <default>
+    <geom contype="0" conaffinity="0" density="700"/>
+    <joint damping="1.2" armature="0.02"/>
+    <position kp="70" kv="3"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="1" conaffinity="1"/>
+    <body name="turret" pos="0 0 .22">
+      <joint name="yaw" axis="0 0 1" range="-1.6 1.6"/>
+      <geom type="cylinder" size=".055 .05"/>
+      <body name="upper" pos="0 0 .06">
+        <joint name="shoulder" axis="0 1 0" range="-1.2 1.6"/>
+        <geom type="capsule" fromto="0 0 0 0 0 .3" size=".035"/>
+        <body name="fore" pos="0 0 .3">
+          <joint name="elbow" axis="0 1 0" range="0 2.6"/>
+          <geom type="capsule" fromto="0 0 0 0 0 .28" size=".028" density="500"/>
+          <body name="wrist" pos="0 0 .28">
+            <joint name="roll" axis="0 0 1" range="-1.2 1.2" damping=".4" armature=".008"/>
+            <joint name="pitch" axis="0 1 0" range="-1.6 1.6" damping=".4" armature=".008"/>
+            <geom type="capsule" fromto="0 0 0 0 0 .1" size=".014" density="400"/>
+            <geom name="racket" type="cylinder" pos="0 0 .21" size=".115 .006" zaxis="1 0 0" density="250" contype="2" conaffinity="2" solref="-9000 -6" solimp=".95 .99 .001" friction=".3 .005 .0001"/>
+            <site name="face" pos="0 0 .21" zaxis="-1 0 0"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="ball" pos=".5 0 1">
+      <freejoint/>
+      <geom name="ball" type="sphere" size=".035" mass=".04" contype="3" conaffinity="3" solref="-9000 -6" solimp=".95 .99 .001" friction=".3 .005 .0001"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="yaw" ctrlrange="-1.6 1.6" forcerange="-40 40"/>
+    <position joint="shoulder" ctrlrange="-1.2 1.6" forcerange="-60 60"/>
+    <position joint="elbow" ctrlrange="0 2.6" forcerange="-40 40"/>
+    <position joint="roll" ctrlrange="-1.2 1.2" kp="25" kv="1" forcerange="-12 12"/>
+    <position joint="pitch" ctrlrange="-1.6 1.6" kp="25" kv="1" forcerange="-12 12"/>
+  </actuator>
+  <sensor><framepos objtype="site" objname="face"/><framezaxis objtype="site" objname="face"/></sensor>
+</mujoco>
