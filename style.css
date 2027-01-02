@@ -170,6 +170,8 @@ figcaption{color:var(--soft);font-size:16px;margin-top:10px}
 footer{background:light-dark(#175666,#14343d);color:#fff}
 footer .band{padding-block:clamp(64px,7vw,104px)}
 footer h2{max-width:18em}
+.foot{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:center}
+#pal{width:100%;height:auto}
 footer p{font-size:19px;margin-top:14px}footer .links{margin-top:30px;font-size:17px}
 footer .button{background:#fff;color:#17181b}footer .button:hover{background:#dee8eb;color:#17181b}
 footer :focus-visible{outline-color:#fff}
@@ -195,7 +197,7 @@ footer :focus-visible{outline-color:#fff}
   #bar nav{width:100%;justify-content:space-between;gap:8px;font-size:15px}
   .intro{padding-top:24px}.intro p{margin-top:20px}.intro .links{margin-top:20px}
   .caption{flex-wrap:nowrap;gap:20px;font-size:15px;line-height:1.4;padding-bottom:12px}
-  .wide .text,.pair,.story,.flip{grid-template-columns:1fr}.wide .try{grid-column:1}
+  .wide .text,.pair,.story,.flip,.foot{grid-template-columns:1fr}#pal{max-width:250px}.wide .try{grid-column:1}
   .pair{gap:56px}
   #drive text{font-size:26px}#siren text{font-size:26px}
   #cell{aspect-ratio:900/760}#cell-say{left:16px;top:12px;font-size:16px}

@@ -473,4 +473,33 @@ if ($('me')) {
   me.addEventListener('click', e => { if (!mouse || !e.detail) set(!open, e); });
   hint();
 }
+
+/* ---------- Footer robot: watches the cursor and waves ---------- */
+if ($('pal')) {
+  const svg = $('pal'), foot = $('contact');
+  el(svg, 'ellipse', { cx: 180, cy: 278, rx: 130, ry: 10, fill: '#000', opacity: .25 });
+  const wave = el(svg, 'g');
+  el(wave, 'path', { d: 'M0 0L34 -26L40 -74', fill: 'none', stroke: '#dee8eb', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  el(wave, 'path', { d: 'M26 -98V-80Q40 -66 54 -80V-98', fill: 'none', stroke: '#9fd3e0', 'stroke-width': 9, 'stroke-linecap': 'round' });
+  el(svg, 'path', { d: 'M96 92V30', stroke: '#dee8eb', 'stroke-width': 5, 'stroke-linecap': 'round' });
+  el(svg, 'path', { d: 'M97 26l44 14-44 14z', fill: '#9fd3e0', class: 'blink' });
+  el(svg, 'rect', { x: 66, y: 100, width: 210, height: 142, rx: 34, fill: '#fff' });
+  el(svg, 'path', { d: 'M66 196h210v12a34 34 0 0 1-34 34H100a34 34 0 0 1-34-34z', fill: '#dee8eb' });
+  el(svg, 'rect', { x: 76, y: 84, width: 190, height: 26, rx: 13, fill: '#9fd3e0' });
+  el(svg, 'rect', { x: 92, y: 122, width: 158, height: 66, rx: 26, fill: '#17181b' });
+  const eyes = [138, 204].map(x => { const g = el(svg, 'g'); el(g, 'ellipse', { rx: 13, ry: 15, fill: '#bccbd1' }); return { g, x }; });
+  for (const x of [104, 171, 238]) { el(svg, 'circle', { cx: x, cy: 250, r: 28, fill: '#0b0d0e' }); el(svg, 'circle', { cx: x, cy: 250, r: 10, fill: '#dee8eb' }); }
+  let look = { x: 0, y: 0 }, go = { x: -1, y: 0 }, t = 0;
+  const wake = animate(svg, dt => {
+    t += dt;
+    look.x += (go.x - look.x) * ease(9, dt); look.y += (go.y - look.y) * ease(9, dt);
+    const shut = t % 3.7 < .13 ? .1 : 1;
+    for (const e of eyes) e.g.setAttribute('transform', `translate(${e.x + look.x * 20} ${155 + look.y * 13})scale(1 ${shut})`);
+    wave.setAttribute('transform', `translate(270 150)rotate(${8 + 13 * Math.sin(t * 5) * (Math.sin(t * .9) > -.2 ? 1 : 0)})`);
+  });
+  foot.addEventListener('pointermove', e => {
+    const p = local(svg, e), dx = p.x - 171, dy = p.y - 155, d = Math.max(Math.hypot(dx, dy), 60);
+    go = { x: dx / d, y: dy / d }; wake();
+  });
+}
 }
