@@ -1,0 +1,31 @@
+<mujoco model="planner">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.004" integrator="implicitfast" iterations="10" ls_iterations="10" cone="elliptic" impratio="5"/>
+  <default>
+    <geom contype="0" conaffinity="0"/>
+    <joint damping="40"/>
+    <position kp="4000" kv="120"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="0" conaffinity="1" friction=".45 .005 .0001"/>
+    <body name="beam" pos="0 0 .3">
+      <joint name="y" type="slide" axis="0 1 0"/>
+      <geom name="beam" type="box" size=".385 .013 .013" mass=".5"/>
+      <body name="cart">
+        <joint name="x" type="slide" axis="1 0 0"/>
+        <geom name="cart" type="box" pos="0 0 0" size=".03 .026 .026" mass=".3"/>
+        <body name="rod">
+          <joint name="z" type="slide" axis="0 0 1"/>
+          <geom name="rod" type="capsule" fromto="0 0 -.285 0 0 .05" size=".008" mass=".1" contype="2" friction=".25 .005 .0001"/>
+          <geom name="tip" type="sphere" pos="0 0 -.285" size=".0125" mass=".01"/>
+        </body>
+      </body>
+    </body>
+    <body name="part" pos="0 0 .02">
+      <freejoint/>
+      <geom name="flat" type="box" pos="-.02 0 0" size=".02 .05 .02" mass=".12" conaffinity="2" contype="1" friction=".45 .005 .0001" condim="4"/>
+      <geom name="round" type="cylinder" size=".05 .02" mass=".2" conaffinity="2" contype="1" friction=".45 .005 .0001" condim="4"/>
+    </body>
+  </worldbody>
+  <actuator><position joint="x"/><position joint="y"/><position joint="z"/></actuator>
+</mujoco>

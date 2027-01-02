@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deep Doshi | Robotics and AI</title>
-<meta name="description" content="Deep Doshi leads work on robotics foundation models at Trener Robotics, and spent eight years on self-driving perception at Valeo.">
-<meta property="og:title" content="Deep Doshi | Robotics and AI">
-<meta property="og:description" content="Robotics foundation models, self-driving perception, and a few things you can poke.">
+<title>Deep Doshi | Physical AI and autonomous systems</title>
+<meta name="description" content="Deep Doshi has spent nine years building AI for self-driving cars, sidewalk robots, industrial robots and AMRs. Now leading AI and perception at Trener Robotics.">
 <link rel="canonical" href="https://deepdoshi.com/">
+<meta property="og:title" content="Deep Doshi | Physical AI and autonomous systems">
+<meta property="og:description" content="Nine years of AI for self-driving cars, sidewalk robots, industrial robots and AMRs. Try seven simulated robots in your browser.">
 <meta property="og:url" content="https://deepdoshi.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Deep Doshi">
 <meta property="og:image" content="https://deepdoshi.com/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Deep Doshi, Robotics and AI, next to a small four-legged robot">
+<meta property="og:image:alt" content="Deep Doshi, physical AI and autonomous systems, above two robot arms playing badminton">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -27,8 +27,9 @@
     "url": "https://deepdoshi.com/",
     "jobTitle": "Staff ML engineer",
     "worksFor": { "@type": "Organization", "name": "Trener Robotics" },
-    "description": "Builds robot learning and world models for industrial robots at Trener Robotics, after eight years on self-driving perception at Valeo.",
-    "knowsAbout": ["Robotics", "Robot learning", "World models", "Computer vision", "Autonomous driving"],
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Michigan Technological University" },
+    "description": "Builds physical AI and autonomous systems: self-driving cars, sidewalk robots, industrial robots and AMRs. Leads AI and perception at Trener Robotics.",
+    "knowsAbout": ["Physical AI", "Autonomous systems", "Robotics foundation models", "End-to-end autonomy", "Robot learning", "World models", "Robot manipulation", "Robot navigation", "Autonomous driving", "Computer vision"],
     "sameAs": [
       "https://www.linkedin.com/in/deepdoshi",
       "https://scholar.google.com/citations?user=pNEB9noAAAAJ",
@@ -37,132 +38,281 @@
   }
 }
 </script>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#dee8eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c2a2f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<a class="skip" href="#work">Skip to work</a>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="hero" id="top">
+<header id="bar">
+  <a class="name" href="#top">Deep Doshi</a>
   <nav aria-label="Main">
     <a href="#work">Work</a>
     <a href="#playground">Playground</a>
     <a href="#experience">Experience</a>
-    <a href="#research">Research</a>
-    <a href="#contact">Contact</a>
+    <a href="#research">Patents</a>
+    <a href="#about">About</a>
   </nav>
-  <div class="intro">
-    <h1>Deep Doshi</h1>
-    <p>I build robot learning and world models for industrial robots at Trener Robotics. Before that, I spent eight years at Valeo teaching cars to see, hear and park.</p>
-  </div>
-  <div class="stage" id="stage">
-    <svg id="arm" role="img" aria-label="A robot arm on a workbench with four blocks spelling DEEP"></svg>
-    <div class="controls">
-      <button id="stack" type="button">Stack the blocks</button>
-      <p id="say" role="status">Click a block to pick it up, then click where it should go.</p>
-    </div>
-  </div>
+  <a class="button small" href="mailto:hello@deepdoshi.com">Email me</a>
 </header>
 
-<main>
+<section class="hero" aria-label="Introduction">
+  <div class="intro">
+    <h1>Deep Doshi</h1>
+    <div>
+      <p>I build AI for machines that move on their own. Over nine years that has meant self-driving cars, sidewalk robots, industrial robots and AMRs. Today I lead AI and perception at Trener Robotics. Before that, I was a segment technology lead at Valeo.</p>
+      <p class="links"><a class="button" href="#experience">My experience</a><a href="https://www.linkedin.com/in/deepdoshi">LinkedIn</a><a class="phone" href="mailto:hello@deepdoshi.com">Email me</a></p>
+    </div>
+  </div>
+  <div id="rally" role="img" aria-label="Two robot arms playing badminton">
+    <img src="/play/hero.webp" width="1500" height="1200" alt="" fetchpriority="high">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <p class="caption"><span>Two robots I trained, playing badminton in your browser. <a href="#badminton">Play against one</a></span><button id="rally-pause" class="quiet" type="button" hidden>Pause</button></p>
+</section>
+
+<main id="main">
+  <ul class="facts band">
+    <li><b>Nine years</b> in physical AI and autonomous systems</li>
+    <li><b>Four kinds of robot</b> self-driving cars, sidewalk robots, industrial robots and AMRs</li>
+    <li><b>Two granted patents</b> and eight applications</li>
+    <li><b>Research to robot</b> foundation models, world models and policies for real machines</li>
+  </ul>
+
   <section id="work" class="band">
     <h2>Work you can poke</h2>
+    <p class="lead">I’ve worked on end-to-end autonomy, foundation models, city driving, parking, manipulation and navigation. Here are four of those projects, each with a small demo to play with.</p>
 
-    <article class="wide">
-      <svg id="teleop" class="demo field" viewBox="0 0 900 420" role="img" aria-label="A small leader arm being copied by a larger follower arm"></svg>
+    <article class="case wide">
+      <div>
+        <div id="cell" class="ice">
+          <picture>
+            <source media="(max-width: 760px)" srcset="/play/cell-small.webp" width="900" height="760">
+            <img src="/play/cell.webp" width="1900" height="790" alt="" loading="lazy">
+          </picture>
+          <canvas role="img" aria-label="An industrial robot arm moving five parts on a bench"></canvas>
+          <p id="cell-say"></p>
+        </div>
+        <div id="cell-tasks" role="group" aria-label="Tell the robot what to do" hidden></div>
+      </div>
       <div class="text">
         <div>
-          <h3>Foundation models for robots</h3>
+          <h3>A foundation model for industrial robots</h3>
           <p class="meta">Trener Robotics, since 2026</p>
         </div>
-        <p>I lead work on a robotics foundation model for the AI and perception team. The field’s big idea is that a robot can learn general skills from examples, so nobody has to program every task by hand. One way to make those examples is shown here: a person leads, the robot copies, and the motion is recorded.</p>
-        <p class="try">Move over the picture to lead.</p>
+        <dl>
+          <dt>Problem</dt>
+          <dd>Robots are usually programmed one task at a time, so each new job starts from scratch.</dd>
+          <dt>My role</dt>
+          <dd>I lead the AI and perception team’s work on a model that learns general skills from examples. I work on manipulation policies, world models and real-time 6DoF pose estimation.</dd>
+        </dl>
+        <p class="try">One robot, several jobs. Pick an instruction and it finds each part, imagines where it should go (the coral outline), then moves it. Drag a part while it works and it changes its plan. This one follows rules I wrote. <a href="#follow">Try the one that learned it</a> in the playground.</p>
+      </div>
+    </article>
+
+    <article class="case wide">
+      <svg id="drive" class="demo slate" viewBox="0 0 1100 420" role="img" aria-label="A car driving through traffic on a three-lane road, marking cars and pedestrians, predicting how they will move and planning its own path"></svg>
+      <div class="text">
+        <div>
+          <h3>One model from seeing to driving</h3>
+          <p class="meta">Valeo, 2023 to 2026</p>
+        </div>
+        <dl>
+          <dt>Problem</dt>
+          <dd>Self-driving software is often a chain of separate parts, so a mistake at the start gets passed all the way down.</dd>
+          <dt>My role</dt>
+          <dd>I worked on an end-to-end autonomy model covering detection, tracking, mapping and prediction, adapting ideas from UniAD and SparseDrive. I also worked on predicting what pedestrians and other vulnerable road users will do next, including how their whole body will move.</dd>
+        </dl>
+        <p class="try">The car predicts where everyone is going and how a person will step, then picks the best of 25 possible paths. Click the sidewalk to send someone across, the road to drop a cone, or a car to make it brake.</p>
       </div>
     </article>
 
     <div class="pair">
-      <article>
-        <svg id="park" class="demo red" viewBox="0 0 600 420" role="img" aria-label="A car in a parking lot, driving itself into free spots"></svg>
+      <article class="case">
+        <svg id="siren" class="demo slate" viewBox="0 0 600 420" role="img" aria-label="A car at a crossroads working out where an ambulance is, first by sound and then by sight"></svg>
         <div class="text">
           <div>
-            <h3>Cars that park themselves</h3>
-            <p class="meta">Valeo, 2018 to 2026</p>
+            <h3>Hearing an ambulance before seeing it</h3>
+            <p class="meta">Valeo, 2020 to 2021</p>
           </div>
-          <p>Finding a gap isn’t enough: the car has to know whether a spot is regular, electric or accessible. I built real-time models that find and classify spots from surround-view cameras, and co-wrote a paper on it.</p>
-          <p class="try">Click a free spot to park there. <a href="https://arxiv.org/abs/2310.12997">Read the paper</a></p>
+          <dl>
+            <dt>Problem</dt>
+            <dd>Cameras can’t see around corners, but a siren carries.</dd>
+            <dt>My role</dt>
+            <dd>I built the company’s first model for recognizing and locating city sounds.</dd>
+            <dt>Result</dt>
+            <dd>A granted patent for detecting emergency vehicles with microphones and cameras together. <a href="https://patents.google.com/patent/US12437554B2/en">US&nbsp;12,437,554</a></dd>
+          </dl>
+          <p class="try">Move over the streets to drive the ambulance.</p>
         </div>
       </article>
-      <article>
-        <svg id="mcl" class="demo deep" viewBox="0 0 600 420" role="img" aria-label="A cloud of particles converging on a robot’s position"></svg>
+      <article class="case">
+        <svg id="park" class="demo slate" viewBox="0 0 600 420" role="img" aria-label="A car in a parking lot, driving itself into free spots"></svg>
         <div class="text">
           <div>
-            <h3>Knowing where you are</h3>
-            <p class="meta">Localisation and mapping</p>
+            <h3>Parking that understands the space</h3>
+            <p class="meta">Valeo, 2018 to 2022</p>
           </div>
-          <p>I’m a co-inventor on a patent application for camera-based localisation and live map updates. This demo uses a classic method, the particle filter: hundreds of guesses, and only the ones that fit the landmarks survive.</p>
-          <p class="try">Click anywhere to kidnap the robot. <a href="https://github.com/delvingdeep/kalman-filters">See my C++ version</a></p>
+          <dl>
+            <dt>Problem</dt>
+            <dd>Finding a gap isn’t enough. A car has to know whether a space is regular, electric or accessible.</dd>
+            <dt>My role</dt>
+            <dd>I built real-time models that find parking spaces with the car’s surround-view cameras.</dd>
+            <dt>Result</dt>
+            <dd>A published paper on telling the spaces apart. <a href="https://arxiv.org/abs/2310.12997">Read it on arXiv</a></dd>
+          </dl>
+          <p class="try">Click a free space to park there.</p>
         </div>
       </article>
     </div>
   </section>
 
-  <section id="playground" class="band">
+  <section id="playground">
+    <div class="band">
     <h2>Playground</h2>
-    <p class="lead">Three robots I made up, each run by a small neural network that learned by trial and error. Nobody scripted the moves. The physics is live in your browser, so go ahead and get in the way.</p>
+    <p class="lead">Seven simulated robots, each run by small neural networks I trained from scratch on my laptop. They cover world models, language, vision and learned control, and everything runs live in your browser. Go ahead and get in their way.</p>
     <div id="play-tabs" role="group" aria-label="Pick a robot">
-      <button type="button" data-demo="arm" aria-pressed="true">Pick it up</button>
-      <button type="button" data-demo="racket" aria-pressed="false">Keep it up</button>
+      <button type="button" data-demo="planner" aria-pressed="true">Think ahead</button>
+      <button type="button" data-demo="follow" aria-pressed="false">Follow instructions</button>
+      <button type="button" data-demo="see" aria-pressed="false">See it, then grab it</button>
+      <button type="button" data-demo="rover" aria-pressed="false">Find a way</button>
+      <button type="button" data-demo="drone" aria-pressed="false">Stay up</button>
       <button type="button" data-demo="walker" aria-pressed="false">Walk this way</button>
+      <button type="button" data-demo="rally" aria-pressed="false">Play badminton</button>
     </div>
-    <div id="play" class="field">
-      <img src="play/arm.webp" width="1600" height="800" alt="" loading="lazy">
+    <div id="play">
+      <img src="/play/planner.webp" width="1600" height="800" alt="" loading="lazy">
       <canvas role="img" aria-label="Live robot simulation" hidden></canvas>
+      <canvas data-court tabindex="0" role="img" aria-label="Badminton against a robot. Use the left and right arrow keys to play." hidden></canvas>
+      <canvas data-bench role="img" aria-label="A robot arm following written instructions on a bench with five parts" hidden></canvas>
+      <p id="play-score" hidden></p>
       <button id="play-go" type="button">Start the robots</button>
+    </div>
+    <div id="play-tell" hidden>
+      <div role="group" aria-labelledby="tell-1">
+        <p id="tell-1">It practiced these</p>
+        <button type="button" data-say="stack them" aria-pressed="false">Stack them</button>
+        <button type="button" data-say="line them up" aria-pressed="false">Line them up</button>
+        <button type="button" data-say="pack the tray" aria-pressed="false">Pack the tray</button>
+        <button type="button" data-say="empty the tray" aria-pressed="false">Empty the tray</button>
+        <button type="button" data-say="put the nut in the tray" aria-pressed="false">Nut in the tray</button>
+        <button type="button" data-say="put the bearing on the plate" aria-pressed="false">Bearing on the plate</button>
+      </div>
+      <div role="group" aria-labelledby="tell-2">
+        <p id="tell-2">It never practiced these</p>
+        <button type="button" data-say="put the gear on the block" aria-pressed="false">Gear on the block</button>
+        <button type="button" data-say="put the plate on the nut" aria-pressed="false">Plate on the nut</button>
+        <button type="button" data-say="put the bearing on the gear" aria-pressed="false">Bearing on the gear</button>
+      </div>
     </div>
     <div id="play-ui">
       <div><p id="play-what"></p><p id="play-say" class="try" role="status"></p></div>
       <div id="play-buttons" hidden></div>
     </div>
-    <p class="meta">Trained from scratch on my laptop. Physics by MuJoCo. <a href="play/NOTICES.txt">Open source notices</a></p>
+    <details id="how">
+      <summary>How they learned</summary>
+      <div class="columns">
+        <p>Most of them learned by practice. Thousands of copies tried things at once in simulation, and whatever helped earned points. The hard part is deciding what earns points: an early arm held its block but never took it anywhere, and my badminton robot lobbed every shot sky-high because that was the safest way over the net. Both were doing exactly what I’d asked for.</p>
+        <p>Follow instructions had a teacher. I programmed a robot that could do every job, and the network learned by copying it. Then the network took over, and the teacher showed it what it should have done instead. In 2,100 test runs it finished 93% of the jobs it had practiced. I also kept four pairs of parts out of training, like the gear on the block. It finished 87% of those, so it’s reading the words, not just remembering jobs.</p>
+        <p>Think ahead works differently. It watched random pushes until it could predict what any push would do. Nobody told it how to reach a target. It imagines the options, looks a second push further for the best few, and picks one. Give it a new target and it plans again, with no new training.</p>
+      </div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Robot</th><th scope="col">What it learned from</th><th scope="col">Training time</th><th scope="col">Model size</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Think ahead</th><td>262,000 random pushes</td><td>2 minutes</td><td>16K parameters</td></tr>
+          <tr><th scope="row">Follow instructions</th><td>23 million steps, corrected by a teacher</td><td>37 minutes</td><td>143K parameters</td></tr>
+          <tr><th scope="row">See it, then grab it</th><td>45,000 pictures and 33 million steps</td><td>24 minutes</td><td>151K parameters</td></tr>
+          <tr><th scope="row">Find a way</th><td>21 million steps</td><td>12 minutes</td><td>35K parameters</td></tr>
+          <tr><th scope="row">Stay up</th><td>48 million steps</td><td>15 minutes</td><td>27K parameters</td></tr>
+          <tr><th scope="row">Walk this way</th><td>15 million steps</td><td>8 minutes</td><td>55K parameters</td></tr>
+          <tr><th scope="row">Play badminton</th><td>80 million steps</td><td>14 minutes</td><td>29K parameters</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="meta">These are the final training runs. I threw away a few failed ones along the way.</p>
+    </details>
+    <p class="meta">Physics by MuJoCo. <a href="/play/NOTICES.txt">Open source notices</a></p>
+    </div>
   </section>
 
   <section id="experience" class="band">
     <h2>Experience</h2>
-    <ul class="list jobs">
-      <li><div class="plain"><b>Trener Robotics</b><span>Staff ML engineer, leading AI and perception work for industrial robots.</span><i>2026 to now</i></div>
-        <ul class="tiles three">
-          <li><svg class="pic" data-art="pose"></svg>Real-time 6DoF pose estimation: where an object is and which way it’s turned</li>
-          <li><svg class="pic" data-art="policy"></svg>Training robot learning policies for manipulation</li>
-          <li><svg class="pic" data-art="trener"></svg>World models that let a robot predict what happens next</li>
-        </ul></li>
-      <li><div class="plain"><b>Valeo</b><span>From research engineer to segment technology lead.</span><i>2018 to 2026</i></div>
-        <ul class="tiles five">
-          <li><svg class="pic" data-art="perception"></svg>End-to-end perception for detection, tracking and mapping</li>
-          <li><svg class="pic" data-art="language"></svg>Vision language models for understanding city driving</li>
-          <li><svg class="pic" data-art="gesture"></svg>Reading the hand gestures of traffic controllers</li>
-          <li><svg class="pic" data-art="sound"></svg>The company’s first model for recognising and locating urban sounds</li>
-          <li><svg class="pic" data-art="light"></svg>Traffic light detection, 40% more accurate than the previous system</li>
-        </ul></li>
-      <li><div><svg class="pic" data-art="depth"></svg><b>Dura Automotive</b><span>AI software engineer. Depth from cameras alone, sensor fusion and lane detection.</span><i>2018</i></div></li>
-      <li><div><svg class="pic" data-art="kiwi"></svg><b>Kiwibot</b><span>Robotics software engineer. Perception for the first Kiwibot, with the founding team.</span><i>2017</i></div></li>
-    </ul>
+    <div class="job">
+      <div class="at"><h3>Trener Robotics</h3><p class="meta">2026 to now</p></div>
+      <ol>
+        <li><svg class="pic" data-art="pose"></svg>
+          <div><h4>Staff ML engineer, leading AI and perception</h4><p class="meta">Since September 2026</p></div>
+          <ul>
+            <li>Lead work on a robotics foundation model for industrial robots</li>
+            <li>Train robot learning policies for manipulation</li>
+            <li>Build world models and real-time 6DoF pose estimation</li>
+          </ul></li>
+      </ol>
+    </div>
+    <div class="job">
+      <div class="at"><h3>Valeo</h3><p class="meta">2018 to 2026</p></div>
+      <ol>
+        <li><svg class="pic" data-art="perception"></svg>
+          <div><h4>Segment technology lead</h4><p class="meta">2023 to 2026</p></div>
+          <ul>
+            <li>End-to-end autonomy model: detection, tracking, mapping and prediction</li>
+            <li>Vulnerable road users: detection, full-body pose, action classification and motion prediction</li>
+            <li>Vision language models for understanding city driving</li>
+            <li>Visual features for SLAM</li>
+          </ul></li>
+        <li><svg class="pic" data-art="gesture"></svg>
+          <div><h4>Senior ML software engineer</h4><p class="meta">2021 to 2022</p></div>
+          <ul>
+            <li>A full system for recognizing traffic officers and construction workers, and reading their hand gestures</li>
+            <li>Real-time detection of parking spaces of any shape</li>
+          </ul></li>
+        <li><svg class="pic" data-art="sound"></svg>
+          <div><h4>ML software engineer</h4><p class="meta">2020 to 2021</p></div>
+          <ul>
+            <li>The company’s first model for recognizing and locating city sounds</li>
+            <li>A mobile robot for trying out new cameras, ultrasonics and LiDAR</li>
+          </ul></li>
+        <li><svg class="pic" data-art="light"></svg>
+          <div><h4>Research engineer</h4><p class="meta">2018 to 2020</p></div>
+          <ul>
+            <li>Traffic light detection</li>
+            <li>Parking space detection and validation</li>
+          </ul></li>
+      </ol>
+    </div>
+    <div class="job">
+      <div class="at"><h3>Earlier</h3><p class="meta">2017 to 2018</p></div>
+      <ol>
+        <li><svg class="pic" data-art="depth"></svg>
+          <div><h4>AI software engineer, Dura Automotive</h4><p class="meta">2018</p></div>
+          <ul><li>Depth from cameras alone, sensor fusion and lane detection</li></ul></li>
+        <li><svg class="pic" data-art="kiwi"></svg>
+          <div><h4>Robotics software engineer, Kiwibot</h4><p class="meta">2017</p></div>
+          <ul><li>Perception for the first Kiwibot, with the founding team</li></ul></li>
+      </ol>
+    </div>
+    <dl class="skills">
+      <div><dt>Autonomy</dt><dd>End-to-end autonomy, foundation models, urban autonomy, parking, manipulation, navigation</dd></div>
+      <div><dt>Models</dt><dd>Transformers, vision language models, self-supervised learning, multi-modal fusion, world models</dd></div>
+      <div><dt>Perception</dt><dd>SLAM, 3D reconstruction, Gaussian splatting, object tracking, motion prediction, pose estimation, action classification</dd></div>
+      <div><dt>Tools</dt><dd>Python, C++, PyTorch, TensorFlow, ROS, Open3D</dd></div>
+      <div><dt>Education</dt><dd>Master’s in electrical engineering, Michigan Technological University</dd></div>
+    </dl>
   </section>
 
   <section id="research" class="band">
-    <h2>Papers and patents</h2>
-    <h3>Papers</h3>
+    <h2>Patents and a paper</h2>
+    <p class="lead">Most of these came out of one question: how does a car work out what’s around it, and what should it do next?</p>
     <ul class="list">
-      <li><a href="https://arxiv.org/abs/2310.12997"><svg class="pic" data-art="surround"></svg><b>Parking spot classification based on surround view camera system</b><span>Regular, electric or accessible, from four fisheye cameras. SPIE Applications of Machine Learning</span><i>2023</i></a></li>
-    </ul>
-    <h3>Granted patents</h3>
-    <ul class="list">
-      <li><a href="https://patents.google.com/patent/US12789789B2/en"><svg class="pic" data-art="hill"></svg><b>Automatic tire orientation on a sloped roadway</b><span>A parking sensor system that turns the wheels the right way on a hill. US&nbsp;12,789,789</span><i>2026</i></a></li>
-      <li><a href="https://patents.google.com/patent/US12437554B2/en"><svg class="pic" data-art="siren"></svg><b>Detecting emergency vehicles</b><span>Listening with microphones and looking with cameras, together. US&nbsp;12,437,554</span><i>2025</i></a></li>
+      <li><a href="https://patents.google.com/patent/US12789789B2/en"><svg class="pic" data-art="hill"></svg><b>Automatic tire orientation on a sloped roadway</b><span>A parking sensor system that turns the wheels the right way on a hill. US&nbsp;12,789,789</span><i>Granted 2026</i></a></li>
+      <li><a href="https://patents.google.com/patent/US12437554B2/en"><svg class="pic" data-art="siren"></svg><b>Detecting emergency vehicles</b><span>Listening with microphones and looking with cameras, together. US&nbsp;12,437,554</span><i>Granted 2025</i></a></li>
+      <li><a href="https://arxiv.org/abs/2310.12997"><svg class="pic" data-art="surround"></svg><b>Parking spot classification based on surround view camera system</b><span>Regular, electric or accessible, from four fisheye cameras. SPIE Applications of Machine Learning</span><i>Paper 2023</i></a></li>
     </ul>
     <h3>Patent applications</h3>
     <ul class="tiles">
@@ -178,44 +328,47 @@
     <p class="more"><a href="https://scholar.google.com/citations?user=pNEB9noAAAAJ">Everything on Google Scholar</a></p>
   </section>
 
-  <section id="before" class="field">
-    <div class="band">
-      <h2>It started with badminton</h2>
-      <svg id="rally" viewBox="0 0 900 300" role="img" aria-label="Two robots playing badminton"></svg>
-      <p class="try">Click the court for a smash.</p>
-      <div class="story">
-        <div>
-          <button id="me" type="button" aria-pressed="false" aria-label="Photo of Deep Doshi. Bring it into focus">
-            <img src="me.webp" width="900" height="975" alt="Deep Doshi" loading="lazy">
-            <canvas width="900" height="975"></canvas>
-          </button>
-          <p class="try">Hover or tap to bring me into focus.</p>
-        </div>
-        <div>
-        <p>In 2015 I led a team of 20 building robots that played doubles badminton for ABU Robocon. We won Best Idea and finished in the top six in India. Mechatronics at Ganpat University led to a master’s in electrical engineering at Michigan Tech.</p>
-        <p>I still enter contests. In 2026 I worked on industrial tasks with a two-armed robot at RoboHack. <a href="https://github.com/delvingdeep/robohack">The code is on GitHub</a>.</p>
-        </div>
+  <section id="about" class="band">
+    <div class="story">
+      <div>
+      <button id="me" type="button" aria-pressed="false" aria-label="Photo of Deep Doshi. Switch between blocks and photo">
+        <img src="/me.webp" width="900" height="975" alt="Deep Doshi" loading="lazy">
+        <canvas width="900" height="975"></canvas>
+      </button>
+      <p id="me-say" class="meta" aria-hidden="true"></p>
+      </div>
+      <div>
+        <h2>About</h2>
+        <p>I like problems where software has to deal with the real world. I’ve worked on robots that play badminton, ride along sidewalks, drive through cities and work in factories. The machine keeps changing, but the question doesn’t: how does it learn to see, decide and act on its own?</p>
+        <p>I lead, and I still build. In 2026 I worked on industrial tasks with a two-armed robot at RoboHack (<a href="https://github.com/delvingdeep/robohack">the code is on GitHub</a>), and I trained every robot in the <a href="#playground">Playground</a> myself.</p>
+      </div>
+    </div>
+    <div class="story flip" id="before">
+      <div>
+        <h3>It started with badminton</h3>
+        <p>In 2015 I led a team of 20 building robots that played doubles badminton for ABU Robocon. We won Best Idea and finished in the top six in India. Years later I trained <a href="#badminton">a badminton robot of my own</a>, and you can play against it.</p>
+      </div>
+      <!-- Gallery. To add a photo, copy a <figure> and set --r to its width divided by its height. -->
+      <div class="photos">
+        <figure style="--r:1.501"><img src="/gallery/badminton-robot.webp" width="1100" height="733" alt="A wheeled aluminium robot on a green badminton court, with two rackets and columns of plastic bottles" loading="lazy"><figcaption>Our robot in a match, 2015. The plastic bottles are its air tanks.</figcaption></figure>
       </div>
     </div>
   </section>
 </main>
 
-<footer id="contact" class="band">
-  <div class="foot">
-  <div>
-  <h2>Building something that moves?</h2>
-  <p>I’d like to hear about it.</p>
-  <div class="links">
-    <a class="button" href="mailto:hello@deepdoshi.com">Email me</a>
-    <a href="https://www.linkedin.com/in/deepdoshi">LinkedIn</a>
-    <a href="https://scholar.google.com/citations?user=pNEB9noAAAAJ">Google Scholar</a>
-    <a href="https://github.com/delvingdeep">GitHub</a>
-  </div>
-  </div>
-  <svg id="pal" viewBox="0 0 360 300" role="img" aria-label="A small delivery robot waving"></svg>
+<footer id="contact">
+  <div class="band">
+    <h2>Building robots that have to work in the real world?</h2>
+    <p>I’d like to hear about it.</p>
+    <p class="links">
+      <a class="button" href="mailto:hello@deepdoshi.com">Email me</a>
+      <a href="https://www.linkedin.com/in/deepdoshi">LinkedIn</a>
+      <a href="https://scholar.google.com/citations?user=pNEB9noAAAAJ">Google Scholar</a>
+      <a href="https://github.com/delvingdeep">GitHub</a>
+    </p>
   </div>
 </footer>
-<script src="art.js"></script>
-<script src="script.js"></script>
+<script src="/art.js"></script>
+<script src="/script.js"></script>
 </body>
 </html>

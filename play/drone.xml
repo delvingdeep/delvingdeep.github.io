@@ -1,0 +1,30 @@
+<mujoco model="drone">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" integrator="implicitfast" iterations="4" ls_iterations="6" density="1.2"/>
+  <default>
+    <geom contype="0" conaffinity="0" mass="0"/>
+    <default class="touch"><geom contype="1" conaffinity="0" solref=".02 1"/></default>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="0" conaffinity="1"/>
+    <body name="drone" pos="0 0 1">
+      <freejoint/>
+      <inertial pos="0 0 0" mass=".6" diaginertia=".0045 .0045 .008"/>
+      <geom name="core" type="box" size=".075 .055 .026"/>
+      <geom name="arm_a" type="capsule" fromto=".115 .115 0 -.115 -.115 0" size=".011"/>
+      <geom name="arm_b" type="capsule" fromto=".115 -.115 0 -.115 .115 0" size=".011"/>
+      <geom name="hub_a" class="touch" type="sphere" pos=".115 .115 0" size=".028"/>
+      <geom name="hub_b" class="touch" type="sphere" pos=".115 -.115 0" size=".028"/>
+      <geom name="hub_c" class="touch" type="sphere" pos="-.115 -.115 0" size=".028"/>
+      <geom name="hub_d" class="touch" type="sphere" pos="-.115 .115 0" size=".028"/>
+      <site name="a" pos=".115 .115 .03"/><site name="b" pos=".115 -.115 .03"/>
+      <site name="c" pos="-.115 -.115 .03"/><site name="d" pos="-.115 .115 .03"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor site="a" gear="0 0 1 0 0 .018" ctrlrange="0 3"/>
+    <motor site="b" gear="0 0 1 0 0 -.018" ctrlrange="0 3"/>
+    <motor site="c" gear="0 0 1 0 0 .018" ctrlrange="0 3"/>
+    <motor site="d" gear="0 0 1 0 0 -.018" ctrlrange="0 3"/>
+  </actuator>
+</mujoco>

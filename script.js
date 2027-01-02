@@ -33,334 +33,315 @@ function animate(node, step) {
   return wake;
 }
 
-// Two-link arm with a gripper that always points down.
-// L: link length, w: link half-width, b: size of the thing it grips.
-function makeArm(parent, L, w, b) {
-  const root = el(parent, 'g');
-  const link = (a, c) => {
-    const g = el(root, 'g');
-    el(g, 'path', { class: 'metal', d: `M0 ${-a}L${L} ${-c}A${c} ${c} 0 0 1 ${L} ${c}L0 ${a}A${a} ${a} 0 0 1 0 ${-a}Z` });
-    el(g, 'path', { class: 'shade', d: `M0 ${a * .3}L${L} ${c * .3}L${L + c * .95} ${c * .3}A${c} ${c} 0 0 1 ${L} ${c}L0 ${a}Z` });
-    return g;
+/* ---------- Top bar: turns white once you scroll, and marks the section you're in ---------- */
+{
+  const bar = $('bar'), links = [...bar.querySelectorAll('nav a')], parts = links.map(a => document.querySelector(a.hash));
+  const look = () => {
+    bar.classList.toggle('away', scrollY > document.querySelector('.hero').offsetHeight - 20);
+    const k = parts.findLastIndex(p => p.getBoundingClientRect().top < innerHeight * .4);
+    links.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
-  const upper = link(w, w * .8), fore = link(w * .8, w * .55);
-  const hand = el(root, 'g');
-  const joint = r => { const g = el(root, 'g'); el(g, 'circle', { class: 'joint', r }); el(g, 'circle', { class: 'pin', r: r * .32 }); return g; };
-  const shoulder = joint(w * 1.15), elbow = joint(w * .95);
-  el(hand, 'rect', { class: 'dark', x: -b * .1, y: 0, width: b * .2, height: b * .3 });
-  el(hand, 'rect', { class: 'dark', x: -b * .72, y: b * .24, width: b * 1.44, height: b * .16, rx: b * .05 });
-  const fingers = [-1, 1].map(() => el(hand, 'rect', { class: 'dark', y: b * .3, width: b * .12, height: b * .85, rx: b * .04 }));
-  el(hand, 'circle', { class: 'joint', r: w * .7 });
-  el(hand, 'circle', { class: 'pin', r: w * .22 });
-
-  let q1 = -1.9, q2 = 2.4, side = 1;
-  const G = b * .95;
-  const arm = {
-    S: { x: 0, y: 0 }, tip: { x: 0, y: 0 }, open: 1, G, root,
-    // Nearest point the gripper can actually reach.
-    limit(p) {
-      const dx = p.x - arm.S.x, dy = p.y - G - arm.S.y, d = Math.hypot(dx, dy) || 1;
-      const r = clamp(d, L * .32, L * 1.96) / d;
-      return { x: arm.S.x + dx * r, y: arm.S.y + dy * r + G };
-    },
-    move(p, k) {
-      const dx = p.x - arm.S.x, dy = p.y - G - arm.S.y;
-      const d = clamp(Math.hypot(dx, dy), 1, L * 1.999), a = Math.atan2(dy, dx), bend = Math.acos(d / 2 / L);
-      // Pick the elbow-up solution, with a dead zone so it doesn't flicker overhead.
-      if (Math.abs(dx) > L * .15) side = dx > 0 ? -1 : 1;
-      const t1 = a + side * bend, t2 = a - side * bend;
-      // Shoulder angle is measured around "up", so it never swings through the bench.
-      const up = -Math.PI / 2;
-      q1 += (wrap(t1 - up) - wrap(q1 - up)) * k;
-      q2 += wrap(t2 - q2) * k;
-      arm.draw();
-    },
-    draw() {
-      const { S } = arm, ex = S.x + L * Math.cos(q1), ey = S.y + L * Math.sin(q1);
-      const wx = ex + L * Math.cos(q2), wy = ey + L * Math.sin(q2);
-      const put = (g, x, y, q) => g.setAttribute('transform', `translate(${x} ${y})` + (q === undefined ? '' : `rotate(${q * 180 / Math.PI})scale(1 ${Math.cos(q) < 0 ? -1 : 1})`));
-      put(upper, S.x, S.y, q1); put(fore, ex, ey, q2);
-      put(shoulder, S.x, S.y); put(elbow, ex, ey); put(hand, wx, wy);
-      const f = b * (.51 + .15 * arm.open);
-      fingers[0].setAttribute('x', -f - b * .12); fingers[1].setAttribute('x', f);
-      arm.tip = { x: wx, y: wy + G };
-    }
-  };
-  return arm;
+  addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); look();
 }
 
-/* ---------- Hero: pick and place ---------- */
+/* ---------- Opening: two trained robots rally. A still picture shows until they're ready ---------- */
 {
-  const stage = $('stage'), svg = $('arm'), say = $('say'), button = $('stack');
-  const hint = say.textContent;
-  let W, H, L, b, ground, half, arm, cast, layer, aim, mouse = null, held = null, queue = [], clock = 0, dirty = false, wake;
-  const blocks = [...'DEEP'].map(ch => ({ ch }));
-
-  const slot = i => arm.S.x - half - b * .8 - (3 - i) * b * 1.3;
-  const towerX = () => arm.S.x + half + b * .8;
-  const near = (x, r, not) => blocks.filter(o => o !== held && o !== not && Math.abs(o.tx - x) < r);
-
-  function layout() {
-    const old = arm && { x: arm.S.x, b };
-    if (stage.clientWidth < 200) return;
-    W = stage.clientWidth; H = stage.clientHeight;
-    const small = W <= 760;
-    L = small ? Math.min(W * .3, 170) : Math.min(H * .29, W * .185);
-    b = small ? clamp(W * .1, 32, 54) : clamp(L * .3, 40, 66);
-    ground = H - (small ? 104 : 112);
-    half = b * .75;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.replaceChildren();
-    const S = { x: W * (small ? .76 : .7), y: ground - b * 1.5 };
-    el(svg, 'circle', { class: 'reach', cx: S.x, cy: S.y, r: L * 1.96 + b * .5 });
-    el(svg, 'rect', { class: 'bench', y: ground, width: W, height: H - ground });
-    el(svg, 'rect', { class: 'edge', y: ground, width: W, height: 8 });
-    cast = el(svg, 'ellipse', { class: 'cast', cy: ground + 4, ry: 4 });
-    layer = el(svg, 'g');
-    const base = el(svg, 'g', { transform: `translate(${S.x} ${ground})` });
-    el(base, 'path', { class: 'metal', d: `M${-half * .55} ${-b * 1.5}H${half * .55}L${half * .8} ${-b * .25}H${-half * .8}Z` });
-    el(base, 'path', { class: 'shade', d: `M${half * .1} ${-b * 1.5}H${half * .55}L${half * .8} ${-b * .25}H${half * .15}Z` });
-    el(base, 'rect', { class: 'dark', x: -half, y: -b * .25, width: half * 2, height: b * .25, rx: 3 });
-    arm = makeArm(svg, L, b * .3, b);
-    arm.S = S;
-    blocks.forEach((o, i) => {
-      o.g = el(layer, 'g', { class: 'block' });
-      el(o.g, 'rect', { x: -b / 2, y: -b / 2, width: b, height: b, rx: b * .1 });
-      el(o.g, 'path', { class: 'side', d: `M${-b / 2} ${b * .36}H${b / 2}V${b * .4}a${b * .1} ${b * .1} 0 0 1 ${-b * .1} ${b * .1}H${-b * .4}a${b * .1} ${b * .1} 0 0 1 ${-b * .1} ${-b * .1}Z` });
-      el(o.g, 'text', { y: b * .2, 'font-size': b * .68 }, o.ch);
-      o.tx = old ? S.x + (o.tx - old.x) * b / old.b : slot(i);
-      o.x = o.tx; o.v = 0;
-      o.y = old ? ground - (o.up || 0) * b - b / 2 : ground - b / 2;
-    });
-    queue = []; if (held) drop();
-    aim = { x: S.x - L * .9, y: S.y - L * .7 };
-    mouse = null;
-    arm.move(aim, 1);
+  const box = $('rally'), pause = $('rally-pause');
+  let game, on = true;
+  const play = v => { on = v; game.play(v); pause.textContent = v ? 'Pause' : 'Play'; };
+  const start = async () => {
+    if (game) return;
+    try {
+      const { openRally } = await import('./play/play.js');
+      game = await openRally(box.querySelector('canvas'), () => {}, null, { lines: matchMedia('(prefers-color-scheme: dark)').matches ? '#5d747c' : '#ffffff' });
+      box.classList.add('live'); pause.hidden = false; play(true);
+    } catch (e) { console.warn('Opening picture:', e); }
+  };
+  pause.addEventListener('click', () => play(!on));
+  // Keep the still picture for anyone who asked for less motion or less data.
+  if (!calm.matches && !navigator.connection?.saveData) {
+    const soon = () => (window.requestIdleCallback || setTimeout)(start);
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
   }
-
-  function drop() {
-    const o = held;
-    let x = arm.tip.x;
-    held = null;
-    const reach = Math.sqrt((L * 1.94) ** 2 - (ground - b / 2 - arm.G - arm.S.y) ** 2);
-    const lo = Math.max(b * .7, arm.S.x - reach), hi = Math.min(W - b * .7, arm.S.x + reach), keep = half + b * .7;
-    let sat = false;
-    for (let i = 0; i < 12 && !sat; i++) {
-      x = clamp(x, lo, hi);
-      if (Math.abs(x - arm.S.x) < keep) x = arm.S.x + (x < arm.S.x ? -keep : keep);
-      const n = near(x, b * 1.28, o).sort((p, q) => Math.abs(p.tx - x) - Math.abs(q.tx - x))[0];
-      if (!n) break;
-      if (Math.abs(n.tx - x) < b * .55 || i > 8) { x = n.tx; sat = true; }
-      else x = n.tx + (x < n.tx ? -1 : 1) * b * 1.3;
-    }
-    o.tx = x; o.v = 0;
-    for (const n of near(x, b * .9, o)) o.y = Math.min(o.y, n.y - b);
-    dirty = true;
-  }
-
-  // Blocks fall until something holds them up.
-  function settle(dt) {
-    let still = true;
-    const done = [];
-    for (const o of blocks.filter(o => o !== held).sort((p, q) => q.y - p.y)) {
-      let up = 0;
-      for (const n of done) if (Math.abs(n.tx - o.tx) < b * .9) up = Math.max(up, n.up + 1);
-      o.up = up;
-      const rest = ground - b / 2 - up * b;
-      o.v += 2600 * dt; o.y += o.v * dt;
-      if (o.y >= rest) { o.y = rest; o.v = o.v > 260 ? -o.v * .22 : 0; }
-      if (o.y < rest - 1) still = false;
-      o.x += (o.tx - o.x) * ease(16, dt);
-      done.push(o);
-    }
-    if (still && dirty && !held) { dirty = false; read(); }
-  }
-
-  const isTower = () => blocks.every(o => Math.abs(o.tx - blocks[0].tx) < b * .5) && [...blocks].sort((p, q) => q.up - p.up).map(o => o.ch).join('') === 'DEEP';
-
-  function read() {
-    if (queue.length) return;
-    const row = blocks.every(o => !o.up) && [...blocks].sort((p, q) => p.tx - q.tx).map(o => o.ch).join('');
-    button.textContent = isTower() ? 'Line them up' : 'Stack the blocks';
-    say.textContent = isTower() || row === 'DEEP' ? 'That’s my name.' : row === 'PEED' ? 'Let’s not.' : hint;
-  }
-
-  const go = (x, y) => ({ go: { x, y } });
-  const pick = o => [() => go(o.x, o.y - b * 1.3), () => go(o.x, o.y), () => { held = o; return { wait: .16 }; }];
-  const high = () => ground - b * 4.9;
-  const carry = (o, x, level) => [...pick(o), () => go(o.x, high()), () => go(x(), high()),
-    () => go(x(), ground - b / 2 - level() * b - 3), () => { drop(); return { wait: .14 }; }, () => go(arm.tip.x, high())];
-
-  function auto() {
-    if (held) drop();
-    const D = blocks[0], E1 = blocks[1], E2 = blocks[2], P = blocks[3];
-    let jobs = [];
-    if (isTower()) {
-      jobs = [D, E1, E2].sort((p, q) => q.up - p.up).concat(P)
-        .flatMap(o => carry(o, () => slot(o === D ? 0 : o === P ? 3 : o === E1 ? 1 : 2), () => 0));
-      say.textContent = 'Unstacking.';
-    } else {
-      const x = towerX();
-      // Clear anything already standing where the tower goes.
-      for (const o of near(x, b * 1.28).sort((p, q) => q.up - p.up)) {
-        let to;
-        jobs.push(...carry(o, () => to ??= [3, 2, 1, 0].map(slot).find(s => !near(s, b * 1.25, o).length) ?? slot(0), () => near(to, b * .9, o).length));
-      }
-      [P, E2, E1, D].forEach((o, i) => jobs.push(...carry(o, () => x, () => i)));
-      say.textContent = 'On it.';
-    }
-    queue = jobs; current = null; dirty = true;
-  }
-
-  let current = null, age = 0;
-  function run(dt) {
-    if (!current) {
-      if (!queue.length) return false;
-      current = queue[0](); age = 0;
-    }
-    age += dt;
-    let done;
-    if (current.go) {
-      const p = arm.limit(current.go);
-      aim.x += (p.x - aim.x) * ease(13, dt); aim.y += (p.y - aim.y) * ease(13, dt);
-      done = Math.hypot(arm.tip.x - p.x, arm.tip.y - p.y) < 3 || age > 2.5;
-    } else done = age > current.wait;
-    if (done) { queue.shift(); current = null; if (!queue.length) dirty = true; }
-    return true;
-  }
-
-  function step(dt) {
-    clock += dt;
-    if (!run(dt)) {
-      let p = mouse || { x: arm.S.x - L * (.85 + .3 * Math.sin(clock * .7)), y: arm.S.y - L * (.55 + .3 * Math.cos(clock * .9)) };
-      // Leave the headline alone and stay off the bench and the base.
-      const left = W > 760 && p.y < H * .62 ? W * .5 : 0;
-      p = arm.limit({ x: Math.max(p.x, left), y: Math.min(p.y, ground - b * .5 - 2) });
-      if (Math.abs(p.x - arm.S.x) < half + b * .7) p.y = Math.min(p.y, arm.S.y - b * .6);
-      p.y = Math.min(p.y, ground - b * .5 - 2);
-      aim.x += (p.x - aim.x) * ease(8, dt); aim.y += (p.y - aim.y) * ease(8, dt);
-    }
-    arm.move(aim, ease(26, dt));
-    arm.open += ((held ? 0 : 1) - arm.open) * ease(22, dt);
-    arm.draw();
-    if (held) { held.x += (arm.tip.x - held.x) * ease(40, dt); held.y += (arm.tip.y - held.y) * ease(40, dt); }
-    settle(dt);
-    for (const o of blocks) o.g.setAttribute('transform', `translate(${o.x} ${o.y})`);
-    const lift = clamp((ground - arm.tip.y) / (L * 2), 0, 1);
-    cast.setAttribute('cx', arm.tip.x); cast.setAttribute('rx', b * (1 - lift * .5));
-  }
-
-  const at = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  // Listen on the whole hero so the arm keeps following over the text.
-  stage.parentElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse = at(e); wake(); } });
-  stage.parentElement.addEventListener('pointerleave', () => { if (!held) mouse = null; });
-  svg.addEventListener('click', e => {
-    const p = at(e);
-    const auto = queue.length > 1;
-    queue = []; current = null; mouse = p;
-    if (held) {
-      if (auto) return drop();
-      const x = p.x, y = Math.min(p.y, ground - b / 2 - 3);
-      queue = [() => go(x, y), () => { drop(); return { wait: .14 }; }];
-      return;
-    }
-    const o = blocks.map(o => ({ o, d: Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) })).sort((m, n) => m.d - n.d)[0];
-    if (o.d < b * .8) {
-      queue = [...pick(o.o), () => go(o.o.x, o.o.y - b * 1.2)];
-      say.textContent = 'Got it. Click where it should go.';
-    }
-  });
-  button.addEventListener('click', () => { auto(); wake(40000); });
-
-  layout();
-  wake = animate(stage, step);
-  let size = W + 'x' + H;
-  const watch = new ResizeObserver(() => {
-    const now = stage.clientWidth + 'x' + stage.clientHeight;
-    if (now !== size) { size = now; layout(); step(.016); }
-  });
-  watch.observe(stage);
 }
 
 const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
 
-/* ---------- Teleoperation: the follower copies the leader ---------- */
-{
-  const svg = $('teleop'), floor = 356;
-  el(svg, 'rect', { class: 'bench', y: floor, width: 900, height: 80 });
-  el(svg, 'rect', { class: 'edge', y: floor, width: 900, height: 6 });
-  const trail = el(svg, 'path', { fill: 'none', stroke: 'var(--red)', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-  const make = (x, L, w, b, name) => {
-    const h = b * 1.3;
-    el(svg, 'path', { class: 'metal', d: `M${x - w} ${floor - h}h${w * 2}l${w * .6} ${h}h${-w * 3.2}Z` });
-    el(svg, 'path', { class: 'shade', d: `M${x + w * .2} ${floor - h}h${w * .8}l${w * .6} ${h}h${-w * 1.3}Z` });
-    const arm = makeArm(svg, L, w, b);
-    arm.S = { x, y: floor - h };
-    el(svg, 'text', { x, y: floor + 38, fill: 'var(--ink)', 'font-size': 20, 'text-anchor': 'middle' }, name);
-    return { arm, L };
-  };
-  const lead = make(250, 76, 11, 26, 'Leader'), follow = make(610, 142, 22, 48, 'Follower');
-  let u = { x: -.9, y: -.6 }, v = { ...u }, user = null, t = 0, dots = [];
-  svg.addEventListener('pointermove', e => {
-    const p = local(svg, e), a = p.x < 400 ? lead : follow;
-    user = { x: (p.x - a.arm.S.x) / a.L, y: (p.y - a.arm.G - a.arm.S.y) / a.L };
-  });
-  svg.addEventListener('pointerleave', () => user = null);
-  animate(svg, dt => {
-    t += dt;
-    const g = { ...(user || { x: .95 * Math.sin(t * .8), y: -1 + .4 * Math.sin(t * 1.6) }) };
-    const d = Math.hypot(g.x, g.y) || 1, r = clamp(d, .4, 1.9) / d;
-    g.x *= r; g.y = Math.min(g.y * r, -.25);
-    u.x += (g.x - u.x) * ease(9, dt); u.y += (g.y - u.y) * ease(9, dt);
-    v.x += (u.x - v.x) * ease(7, dt); v.y += (u.y - v.y) * ease(7, dt);
-    for (const [a, q] of [[lead, u], [follow, v]])
-      a.arm.move({ x: a.arm.S.x + q.x * a.L, y: a.arm.S.y + q.y * a.L + a.arm.G }, ease(24, dt));
-    dots.push(follow.arm.tip);
-    if (dots.length > 80) dots.shift();
-    trail.setAttribute('d', 'M' + dots.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'));
-  });
+/* ---------- One robot, several jobs: loads when you get near it ---------- */
+if ($('cell')) {
+  const box = $('cell'), tasks = $('cell-tasks'), say = $('cell-say');
+  let robot, on = true;
+  const play = v => { on = v; robot.play(v); hold.textContent = v ? 'Pause' : 'Carry on'; };
+  const chip = (text, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); tasks.append(b); return b; };
+  let hold;
+  const watch = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return; watch.disconnect();
+    try {
+      const { openCell } = await import('./play/play.js');
+      robot = await openCell(box.querySelector('canvas'), t => { say.textContent = t; });
+      const chips = robot.names.map(n => { const b = chip(robot.label(n), () => { robot.run(n); if (!on) play(true); }); b.setAttribute('aria-pressed', false); return b; });
+      robot.onrun = n => chips.forEach((b, i) => b.setAttribute('aria-pressed', robot.names[i] === n));
+      hold = chip('Pause', () => play(!on)); box.classList.add('live'); tasks.hidden = false; play(true);
+      // With reduced motion it waits for you to pick something.
+      if (calm.matches) { robot.user = true; say.textContent = 'Pick an instruction'; } else robot.run('stack', true);
+    } catch (e) { console.warn('Robot:', e); }
+  }, { rootMargin: '300px' });
+  watch.observe(box);
 }
 
 /* ---------- Playground: loads only when someone starts it ---------- */
-{
-  const box = $('play'), canvas = box.querySelector('canvas'), still = box.querySelector('img'), go = $('play-go'), say = $('play-say'), extra = $('play-buttons');
+if ($('play')) {
+  const box = $('play'), [canvas, court, bench] = box.querySelectorAll('canvas'), score = $('play-score'), still = box.querySelector('img'), go = $('play-go'), say = $('play-say'), extra = $('play-buttons');
   const tabs = [...$('play-tabs').children];
   const about = {
-    arm: ['An arm that picks up a block and holds it wherever you point.', 'Click anywhere to move the target, or click the block to knock it away.'],
-    racket: ['An arm that keeps a ball in the air, at the height you choose. It would have been handy in 2015.', 'Click above the racket to set the height, or click the ball to knock it.'],
+    planner: ['A machine that thinks before it pushes. Its world model imagines hundreds of pushes, then it makes the best one.', 'Click the table to move the target, or click the part to knock it.'],
+    follow: ['One network reads the instruction, looks at the bench and moves the arm. Coral shows what it has decided to do.', 'Pick an instruction, or drag a part while it works.'],
+    see: ['An arm that only knows what its camera shows it. One network finds the part in the small picture, and another moves the arm. If it isn’t sure, it waits.', 'Click the table to move the part, or make the camera’s life harder.'],
+    rover: ['A rover that finds its way through a moving crowd. All it sees is the distance to what’s around it.', 'Click the floor to send it there, or click the rover to block its path.'],
+    drone: ['A drone with no flight controller. The network sets the power of each motor itself, and it can recover from upside down.', 'Click anywhere to send it there, or click the drone to swat it.'],
     walker: ['A four-legged robot that walks where you send it and catches itself when shoved.', 'Click the floor to send it there, or click the robot to shove it.'],
+    rally: ['Play badminton against a robot that learned the game in simulation. It would have been handy in 2015.', matchMedia('(hover: hover)').matches ? 'Move over the court to take the left side.' : 'Slide a finger along the court to take the left side.'],
   };
-  let robots, on = false, name = 'arm', turn = 0;
+  const links = { '#badminton': 'rally', '#follow': 'follow' }, orders = $('play-tell'), asks = [...orders.querySelectorAll('button')];
+  let robots, match, arm, hard = false, started = false, on = false, name = links[location.hash] || 'planner', turn = 0;
   const words = () => { $('play-what').textContent = about[name][0]; say.textContent = about[name][1]; };
-  const run = v => { on = v; robots.play(v); extra.lastChild.textContent = v ? 'Pause' : 'Carry on'; };
+  const run = v => { on = v; ({ rally: match, follow: arm }[name] || robots).play(v); extra.lastChild.textContent = v ? 'Pause' : 'Carry on'; };
   const button = (text, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); extra.append(b); };
   const oops = e => { console.warn('Playground:', e); say.textContent = 'The robots couldn’t load here. They need WebGL and a connection.'; };
+  // Badminton has its own court and equations, so it doesn't need the physics engine the others share.
+  async function stage() {
+    const { open, openRally, openCell } = await import('./play/play.js');
+    if (name === 'follow') {
+      bench.hidden = false; arm ??= await openCell(bench, t => { if (name === 'follow' && say.textContent !== t) say.textContent = t; }, true);
+      arm.onrun = text => asks.forEach(b => b.setAttribute('aria-pressed', b.dataset.say === text)); arm.asks = asks.map(b => b.dataset.say);
+      if (!arm.now) { if (calm.matches) arm.user = true; arm.tell(arm.asks[0], !calm.matches); }
+      return [];
+    }
+    if (name !== 'rally') { canvas.hidden = false; robots ??= await open(canvas, t => { if (name !== 'rally') say.textContent = t; }); return robots.show(name); }
+    court.hidden = false; match ??= await openRally(court, t => { if (name === 'rally') say.textContent = t; }, s => { score.textContent = s.human ? `You ${s.you}, robot ${s.robot}` : `Rally: ${s.rally}`; });
+    return [[hard ? 'Go easy on me' : 'Make it play to win', b => { hard = !hard; match.hard(hard); b.textContent = hard ? 'Go easy on me' : 'Make it play to win'; }]];
+  }
   async function show() {
-    const mine = ++turn, acts = await robots.show(name);
-    if (mine !== turn) return;
+    const mine = ++turn, rally = name === 'rally', words = name === 'follow'; robots?.play(false); match?.play(false); arm?.play(false);
+    const acts = await stage(); if (mine !== turn) return;
+    canvas.hidden = rally || words; court.hidden = score.hidden = !rally; bench.hidden = orders.hidden = !words;
     extra.replaceChildren(); extra.hidden = false;
-    for (const [text, act] of acts) button(text, () => { if (!on) run(true); act(); });
+    for (const [text, act] of acts) button(text, e => { if (!on) run(true); act(e.currentTarget); });
     button('Pause', () => run(!on)); run(true);
   }
-  for (const t of tabs) t.addEventListener('click', () => {
-    name = t.dataset.demo; tabs.forEach(b => b.setAttribute('aria-pressed', b === t)); words();
-    if (robots) show().catch(oops); else still.src = `play/${name}.webp`;
-  });
+  const pick = () => { tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.demo === name)); words(); if (started) show().catch(oops); else still.src = `/play/${name}.webp`; };
+  for (const t of tabs) t.addEventListener('click', () => { name = t.dataset.demo; pick(); });
+  const follow = () => { if (links[location.hash]) { name = links[location.hash]; pick(); box.scrollIntoView({ block: 'center' }); } };
+  addEventListener('hashchange', follow);
+  for (const b of asks) b.addEventListener('click', () => { arm.tell(b.dataset.say); if (!on) run(true); });
   go.addEventListener('click', async () => {
     go.disabled = true; go.textContent = 'Waking them up';
-    try {
-      const { open } = await import('./play/play.js');
-      canvas.hidden = false; robots ??= await open(canvas, t => { say.textContent = t; });
-      await show(); box.classList.add('live'); go.remove(); extra.firstChild.focus({ preventScroll: true });
-    } catch (e) { oops(e); canvas.hidden = true; go.disabled = false; go.textContent = 'Try again'; }
+    try { await show(); started = true; box.classList.add('live'); go.remove(); extra.firstChild.focus({ preventScroll: true }); }
+    catch (e) { oops(e); canvas.hidden = court.hidden = true; go.disabled = false; go.textContent = 'Try again'; }
   });
+  follow();
   words();
 }
 
+// A car from above, facing right.
+const drawCar = (parent, body, glass) => {
+  const g = el(parent, 'g');
+  for (const x of [-30, 14]) for (const y of [-25, 19]) el(g, 'rect', { x, y, width: 16, height: 6, rx: 2, fill: '#0b0d0e' });
+  el(g, 'rect', { x: -43, y: -22, width: 86, height: 44, rx: 13, fill: body });
+  el(g, 'path', { d: 'M12 -17Q22 0 12 17L3 14V-14Z M-27 -16Q-33 0-27 16L-20 13V-13Z', fill: glass });
+  el(g, 'path', { d: 'M38 -16v7M38 9v7', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  return g;
+};
+
+/* ---------- End to end: the car sees traffic, predicts where it's going, and plans its own path ---------- */
+if ($('drive')) {
+  const svg = $('drive'), LANES = [126, 210, 294], EGO = 290, COLORS = ['#dee8eb', '#bccbd1', '#8fa5ad'];
+  const near = matchMedia('(max-width: 760px)'), info = el(svg, 'g'), frame = () => { svg.setAttribute('viewBox', near.matches ? '150 0 640 420' : '0 0 1100 420'); info.setAttribute('transform', `translate(${near.matches ? 0 : -140})`); }; near.addEventListener('change', frame); frame();
+  for (const y of [-10, 340]) el(svg, 'rect', { x: 0, y, width: 1100, height: 90, fill: '#1c2a2f' });
+  el(svg, 'path', { d: 'M0 84H1100M0 336H1100', stroke: '#dee8eb', 'stroke-width': 3, opacity: .7 });
+  const dashes = el(svg, 'path', { d: 'M0 168H1100M0 252H1100', stroke: '#dee8eb', 'stroke-width': 3, 'stroke-dasharray': '34 46', opacity: .5 });
+  const maybe = el(svg, 'path', { fill: 'none', stroke: '#72b4c5', 'stroke-width': 2, opacity: .3 });
+  const path = el(svg, 'path', { fill: 'none', stroke: '#9fd3e0', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  const future = el(svg, 'path', { fill: 'none', stroke: 'var(--spot)', 'stroke-width': 4, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round' });
+  const layer = el(svg, 'g'), seen = el(svg, 'path', { fill: 'none', stroke: 'var(--spot)', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  const steps = el(svg, 'path', { fill: 'none', stroke: 'var(--spot)', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .5 });
+  const body = drawCar(svg, '#72b4c5', '#17181b');
+  svg.append(info);
+  const head = el(info, 'text', { x: 170, y: 54, fill: '#fff', 'font-size': 23, 'font-weight': 600 }, 'Clear ahead');
+  [['Seen', 'M0 -8v-7h9M21 -15h9v7M30 1v7h-9M9 8H0V1', 3], ['Predicted', 'M0 -3H30', 4], ['Planned', 'M2 -3H28', 9]].forEach(([name, d, w], i) => {
+    const g = el(info, 'g', { transform: `translate(${174 + i * 200} 386)` });
+    el(g, 'path', { d, fill: 'none', stroke: i < 2 ? 'var(--spot)' : '#9fd3e0', 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-dasharray': i === 1 ? '2 10' : 'none' });
+    el(g, 'text', { x: 44, y: 4, fill: '#dee8eb', 'font-size': 20 }, name);
+  });
+
+  const car = { x: 0, y: 210, v: 150, vy: 0 }, want = { y: 210, v: 165 };
+  const others = [[330, 0, 95], [640, 1, 80], [900, 2, 105], [-190, 2, 120]].map(([x, lane, top], i) => ({ x, y: LANES[lane], ty: LANES[lane], v: top, top, vy: 0, brake: 0, L: 90, W: 51, g: drawCar(layer, COLORS[i % 3], '#33434a') }));
+  let cones = [], people = [], next = 1, think = 0, shuffle = 4, tries = [], best = [], mood = '', held = 0;
+  const things = () => [...others, ...cones, ...people];
+  // A walking body as a handful of joints. The same rule draws the person now and the guess a second from now.
+  function pose(x, y, k) {
+    const limb = (px, py, a, b, l) => { const mx = px + l * Math.sin(a), my = py + l * Math.cos(a); return `M${px} ${py}L${mx.toFixed(1)} ${my.toFixed(1)}L${(mx + l * Math.sin(b)).toFixed(1)} ${(my + l * Math.cos(b)).toFixed(1)}`; };
+    const s = Math.sin(k), c = Math.cos(k), leg = (s, c) => limb(x, y + 3, .55 * s, .55 * s - .7 * Math.max(0, c), 9.5), arm = s => limb(x, y - 9, .6 * s, .6 * s + .5, 7);
+    return `M${x - 4.5} ${y - 18}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M${x} ${y - 13}V${y + 3}` + leg(s, c) + leg(-s, -c) + arm(-s) + arm(s);
+  }
+  function walk(x, down) { const g = el(layer, 'g'), line = el(g, 'path', { fill: 'none', stroke: '#fff', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); people.push({ x, y: down ? 66 : 346, ty: down ? 348 : 64, v: 0, vy: down ? 52 : -52, L: 68, W: 39, k: 0, g, line, person: true }); }
+  // Cars stop for anyone about to step into their lane, unless they're already level or can't stop in time.
+  const nearby = (p, o) => {
+    if (!p.person) return Math.abs(p.y - o.y) < 48;
+    if (Math.abs(p.y - o.y) < 39 || (o.ty !== o.y && Math.abs(p.y - o.ty) < 60)) return true;
+    const on = p.y + p.vy * 2.4, gap = p.x - o.x - 62;
+    return (o.y - p.y) * p.vy > 0 && Math.min(p.y, on) < o.y + 44 && Math.max(p.y, on) > o.y - 44 && gap > o.v * o.v / 560;
+  };
+  // People look before each lane: they wait for a car still moving towards them, and walk around one that has stopped in the way.
+  const waits = p => { const on = p.y + Math.sign(p.vy) * 3; return [car, ...others].find(c => { const gap = p.x - c.x; return [c.y, c.v > 14 ? c.ty ?? c.y : c.y].some(y => Math.abs(y - on) < 42 && Math.abs(y - p.y) > 39) && gap > -58 && gap < 58 + (c.v > 14 ? c.v * 1.4 : 0); }); };
+
+  // How the car moves. The planner imagines with exactly the same rule.
+  const drive = (s, y, v, dt) => {
+    s.v += clamp(v - s.v, -240 * dt, 110 * dt);
+    const most = Math.abs(s.v) * .42; s.vy = clamp(s.vy + (clamp((y - s.y) * 1.7, -most, most) - s.vy) * ease(5, dt), -most, most);
+    s.x += s.v * dt; s.y += s.vy * dt;
+  };
+  // Try 25 futures, score each one against where everybody else should be, and keep the best.
+  function plan() {
+    const all = things(); let low = Infinity, pick = want; tries = [];
+    const level = o => o.person && Math.abs(o.x - car.x) < 76 && Math.abs(o.y - car.y) >= o.W;
+    // Give people on foot far more room than cars and cones.
+    for (const o of all) o.room = o.person && !level(o) && (Math.abs(o.x - car.x) > o.L + 8 || Math.abs(o.y - car.y) > 58) ? 58 : o.W;
+    for (const y of [126, 168, 210, 252, 294]) for (const v of [-45, 0, 70, 120, 165]) {
+      const s = { ...car }, line = [[s.x, s.y]];
+      const ahead = all.filter(o => v < 0 || o.x > car.x || Math.abs(o.y - car.y) > o.W);
+      let cost = Math.abs(y - want.y) * .16 + (y % 84 === 42 ? 0 : 22) + (v < 0 ? 60 : 0), hit = false;
+      for (let t = .15; t < 4 && !hit; t += .15) {
+        drive(s, y, v, .15); line.push([s.x, s.y]);
+        for (const o of ahead) {
+          const dx = Math.abs(o.x + o.v * t - s.x), dy = Math.abs(clamp(o.y + (level(o) ? 0 : o.vy) * t, Math.min(o.y, o.ty), Math.max(o.y, o.ty)) - s.y);
+          if (dx < o.L + 8 && dy < o.room) { hit = true; cost += 400 + 1600 * (1 - t / 4); break; }
+          if (dx < o.L + 40 && dy < o.room + 5) cost += 5;
+        }
+      }
+      cost -= (s.x - car.x) * .5; tries.push(line);
+      if (cost < low) { low = cost; best = line; pick = { y, v }; }
+    }
+    want.y = pick.y; want.v = pick.v;
+  }
+  const free = (o, y) => ![car, ...things()].some(p => p !== o && Math.abs(p.x - o.x) < 150 && (Math.abs(p.y - y) < 50 || p.ty === y)) && !people.some(p => Math.abs(p.x - o.x) < 260);
+  const change = o => { const i = LANES.indexOf(o.ty), to = [i - 1, i + 1].filter(k => LANES[k] && free(o, LANES[k])); if (to.length) o.ty = LANES[to[Math.floor(Math.random() * to.length)]]; };
+  function traffic(dt) {
+    for (const o of others) {
+      let lead = null; for (const p of [car, ...things()]) if (p !== o && p.x > o.x && nearby(p, o) && (!lead || p.x < lead.x)) lead = p;
+      const gap = lead ? lead.x - o.x - (lead.L || 88) : 1e4; if (lead?.cone && gap < 300 && o.ty === o.y) change(o);
+      const v = (o.brake -= dt) > 0 ? 0 : clamp((lead ? Math.max(0, lead.v) : 0) + (gap - 24) * 1.1, 0, o.top);
+      o.v += clamp(v - o.v, -300 * dt, 90 * dt);
+      const most = Math.min(60, o.v * .5); o.vy = clamp((o.ty - o.y) * 2.2, -most, most); o.y += o.vy * dt; o.x += o.v * dt; if (Math.abs(o.ty - o.y) < .5) { o.y = o.ty; o.vy = 0; }
+      // Anyone who leaves the picture comes back at the other end.
+      const r = o.x - car.x, put = r < -420 ? 900 : r > 1000 ? -400 : 0;
+      if (put) { const spot = LANES.filter(y => !things().some(p => p !== o && Math.abs(p.x - car.x - put) < 190 && Math.abs(p.y - y) < 50)); if (spot.length) { o.x = car.x + put; o.y = o.ty = spot[Math.floor(Math.random() * spot.length)]; o.vy = 0; o.top = put > 0 ? 70 + Math.random() * 45 : 120; o.v = o.top; } }
+    }
+    people = people.filter(p => {
+      const c = waits(p); if (!c) { p.y += p.vy * dt; p.k += 7 * dt; }
+      else if (c.v < 14) { const x = p.x + (p.x < c.x - 20 ? -36 : 36) * dt; if (![car, ...others].some(o => Math.abs(o.y - p.y) < 39 && Math.abs(o.x - x) < 58)) { p.x = x; p.k += 5 * dt; } }
+      const keep = (p.ty - p.y) * p.vy > 0 && p.x - car.x > -420; if (!keep) p.g.remove(); return keep; });
+    if ((next -= dt) < 0) { next = 11; if (!people.length) walk(car.x + 620, Math.random() < .5); }
+    if ((shuffle -= dt) < 0) { shuffle = 4 + Math.random() * 4; const o = others.filter(o => o.x - car.x > 150 && o.x - car.x < 700 && o.y === o.ty)[0]; if (o) change(o); }
+    cones = cones.filter(c => { const keep = (c.age += dt) < 9 && c.x - car.x > -420; if (!keep) c.g.remove(); return keep; });
+  }
+  const box = (x, y, w, h) => `M${x - w} ${y - h + 9}v-9h9M${x + w - 9} ${y - h}h9v9M${x + w} ${y + h - 9}v9h-9M${x - w + 9} ${y + h}h-9v-9`;
+  const draw = () => {
+    const X = EGO - car.x, to = l => 'M' + l.map(([x, y]) => `${(x + X).toFixed(1)} ${y.toFixed(1)}`).join('L');
+    dashes.setAttribute('stroke-dashoffset', car.x % 80); body.setAttribute('transform', `translate(${EGO} ${car.y})rotate(${Math.atan2(car.vy * Math.sign(car.v), Math.max(Math.abs(car.v), 50)) * 57.3})`);
+    for (const o of others) o.g.setAttribute('transform', `translate(${o.x + X} ${o.y})rotate(${Math.atan2(o.vy, Math.max(o.v, 60)) * 57.3})`);
+    for (const c of cones) c.g.setAttribute('transform', `translate(${c.x + X} ${c.y})`);
+    for (const p of people) { p.g.setAttribute('transform', `translate(${p.x + X} ${p.y})`); p.line.setAttribute('d', pose(0, 0, p.k)); }
+    steps.setAttribute('d', people.filter(p => (p.ty - p.y - p.vy * 1.5) * p.vy > 0).map(p => pose(p.x + X, p.y + p.vy * 1.5, p.k + 10.5)).join(''));
+    maybe.setAttribute('d', tries.map(to).join('')); path.setAttribute('d', to([[car.x + 40, car.y], ...best.filter(p => p[0] > car.x + 52)]));
+    seen.setAttribute('d', others.map(o => box(o.x + X, o.y, 53, 32)).join('') + cones.map(c => box(c.x + X, c.y, 23, 23)).join('') + people.map(p => box(p.x + X, p.y, 19, 31)).join(''));
+    future.setAttribute('d', others.filter(o => o.v > 8).map(o => to(Array.from({ length: 9 }, (_, i) => [o.x + 56 + o.v * i * .16, clamp(o.y + o.vy * i * .2, Math.min(o.y, o.ty), Math.max(o.y, o.ty))]))).join('')
+      + people.map(p => { const to = p.y + p.vy * 1.5, a = p.y + Math.sign(p.vy) * 34, b = to - Math.sign(p.vy) * 25, end = p.vy > 0 ? Math.min(b, p.ty) : Math.max(b, p.ty); return (end - a) * p.vy > 0 ? `M${(p.x + X).toFixed(1)} ${a.toFixed(1)}V${end.toFixed(1)}` : ''; }).join(''));
+  };
+  svg.addEventListener('click', e => {
+    const p = local(svg, e), x = p.x - EGO + car.x, on = (o, w, h) => Math.abs(o.x - x) < w && Math.abs(o.y - p.y) < h;
+    const c = cones.find(c => on(c, 26, 26)); if (c) { c.g.remove(); cones = cones.filter(o => o !== c); return; }
+    const o = others.find(o => on(o, 54, 34)); if (o) { o.brake = 2.5; return; }
+    if (x < car.x + 130) return;
+    if (p.y < 84 || p.y > 336) { if (people.length < 4) { walk(x, p.y < 84); next = 11; } return; }
+    const g = el(layer, 'g'); el(g, 'rect', { x: -14, y: -14, width: 28, height: 28, rx: 5, fill: '#17181b' }); el(g, 'circle', { r: 11, fill: '#fff' }); el(g, 'circle', { r: 6, fill: 'var(--spot)' });
+    cones.push({ x, y: clamp(p.y, 104, 316), v: 0, vy: 0, L: 62, W: 41, age: 0, cone: true, g }); cones.at(-1).ty = cones.at(-1).y; if (cones.length > 8) cones.shift().g.remove(); think = 0;
+  });
+  const step = dt => {
+    traffic(dt); if ((think -= dt) < 0) { think = .1; plan(); } drive(car, want.y, want.v, dt); draw();
+    const cross = people.some(p => p.x > car.x && p.x - car.x < 420 && p.y > 84 && p.y < 336);
+    const now = cross ? (want.v < 70 ? 'Giving way' : 'Someone crossing') : want.v < 0 ? 'Backing up' : car.v < 12 ? 'Waiting for a gap' : Math.abs(want.y - car.y) > 22 ? 'Moving over' : want.v < car.v - 15 ? 'Slowing down' : want.v < 150 ? 'Following' : 'Clear ahead';
+    held = now === mood ? held + dt : 0; mood = now; if (held > .25 && head.textContent !== now) head.textContent = now;
+  };
+  for (let i = 0; i < 90; i++) step(.03);
+  animate(svg, step);
+}
+
+/* ---------- Siren: the car hears an ambulance first, and sees it once nothing is in the way ---------- */
+if ($('siren')) {
+  const svg = $('siren'), me = { x: 327, y: 336 };
+  const blocks = [[-20, -20, 251, 121], [369, -20, 251, 121], [-20, 239, 251, 201], [369, 239, 251, 201]];
+  for (const [x, y, w, h] of blocks) { el(svg, 'rect', { x, y, width: w, height: h, rx: 10, fill: '#1c2a2f' }); el(svg, 'rect', { x: x + 14, y: y + 14, width: w - 28, height: h - 28, rx: 4, fill: '#24343a' }); }
+  el(svg, 'path', { d: 'M0 170H226M374 170H600M300 0V96M300 244V420', stroke: '#dee8eb', 'stroke-width': 3, 'stroke-dasharray': '16 16', opacity: .45 });
+  const rings = [0, 1, 2].map(() => el(svg, 'circle', { fill: 'none', stroke: '#dee8eb', 'stroke-width': 2.5 }));
+  const beam = el(svg, 'path', { fill: 'var(--spot)' });
+  const van = el(svg, 'g');
+  el(van, 'rect', { x: -36, y: -19, width: 72, height: 38, rx: 7, fill: '#fff' });
+  el(van, 'path', { d: 'M20 -14Q27 0 20 14L30 12V-12Z', fill: '#33434a' });
+  el(van, 'path', { d: 'M-18 -8V8M-26 0H-10', stroke: '#23788f', 'stroke-width': 6 });
+  const flash = ['#9fd3e0', '#23788f'].map((fill, i) => el(van, 'rect', { x: 4, y: i ? 1 : -13, width: 8, height: 12, rx: 2, fill }));
+  const found = el(svg, 'rect', { width: 100, height: 100, rx: 6, fill: 'none', stroke: 'var(--spot)', 'stroke-width': 4 });
+  const car = el(svg, 'g', { transform: `translate(${me.x} ${me.y})rotate(-90)` });
+  el(car, 'rect', { x: -40, y: -20, width: 80, height: 40, rx: 12, fill: '#72b4c5' });
+  el(car, 'path', { d: 'M11 -15Q20 0 11 15L2 12V-12ZM-25 -14Q-31 0-25 14L-18 11V-11Z', fill: '#17181b' });
+  for (const [cx, cy] of [[30, -14], [30, 14], [-32, -14], [-32, 14]]) el(car, 'circle', { cx, cy, r: 3.5, fill: '#fff' });
+  const head = el(svg, 'text', { x: 26, y: 340, fill: '#fff', 'font-size': 23, 'font-weight': 600 }), note = el(svg, 'text', { x: 26, y: 372, fill: '#dee8eb', 'font-size': 19 });
+
+  // Streets form a cross. The ambulance keeps to the right-hand lane and only comes down as far as the crossing.
+  const snap = p => Math.abs(p.y - 170) < Math.abs(p.x - 300) || p.y > 170 ? { x: clamp(p.x, 46, 554), y: 170 } : { x: 300, y: clamp(p.y, 40, 170) };
+  const side = p => Math.abs(p.x - 300) > 30 ? 'x' : p.y < 112 ? 'y' : '';
+  const tour = [{ x: 554, y: 170 }, { x: 300, y: 40 }, { x: 46, y: 170 }, { x: 300, y: 40 }];
+  let p = { x: 60, y: 170 }, q = 0, lane = { x: 0, y: 27 }, user = null, leg = 0, rest = 0, t = 0, aim = 0, face = 0;
+  const steer = e => { user = snap(local(svg, e)); };
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') steer(e); });
+  svg.addEventListener('pointerdown', steer);
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') user = null; });
+  const hidden = (a, b) => blocks.some(([x, y, w, h]) => {
+    let lo = 0, hi = 1;
+    for (const [s, d, min, max] of [[a.x, b.x - a.x, x, x + w], [a.y, b.y - a.y, y, y + h]]) {
+      if (Math.abs(d) < 1e-6) { if (s < min || s > max) return false; continue; }
+      const m = (min - s) / d, n = (max - s) / d; lo = Math.max(lo, Math.min(m, n)); hi = Math.min(hi, Math.max(m, n));
+    }
+    return lo < hi;
+  });
+  animate(svg, dt => {
+    t += dt;
+    const goal = user || tour[leg], turn = side(p) && side(goal) && side(p) !== side(goal) ? { x: 300, y: 170 } : goal;
+    const dx = turn.x - p.x, dy = turn.y - p.y, d = Math.hypot(dx, dy), go = Math.min(d, 150 * dt);
+    if (d > 1) {
+      p.x += dx / d * go; p.y += dy / d * go;
+      face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : Math.PI) : dy > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else if (!user && (rest += dt) > .8) { rest = 0; leg = (leg + 1) % tour.length; }
+    q += wrap(face - q) * ease(7, dt);
+    lane.x += (-27 * Math.sin(face) - lane.x) * ease(6, dt); lane.y += (27 * Math.cos(face) - lane.y) * ease(6, dt);
+    const v = { x: p.x + lane.x, y: p.y + lane.y }, far = Math.hypot(v.x - me.x, v.y - me.y), sees = !hidden(me, v);
+    aim += wrap(Math.atan2(v.y - me.y, v.x - me.x) + (sees ? 0 : .05 * Math.sin(t * 5)) - aim) * ease(9, dt);
+    van.setAttribute('transform', `translate(${v.x} ${v.y})rotate(${q * 180 / Math.PI})`);
+    flash.forEach((f, i) => f.setAttribute('opacity', Math.sin(t * 9) > 0 === !i ? 1 : .25));
+    rings.forEach((c, i) => { const k = (t * .55 + i / 3) % 1; c.setAttribute('cx', v.x); c.setAttribute('cy', v.y); c.setAttribute('r', 30 + 190 * k); c.setAttribute('opacity', .5 * (1 - k)); });
+    const w = sees ? .05 : .17, n = sees ? far - 46 : 120, at = (r, a) => `${me.x + r * Math.cos(a)} ${me.y + r * Math.sin(a)}`;
+    beam.setAttribute('d', `M${at(44, aim - w)}L${at(Math.max(n, 46), aim - w)}A${n} ${n} 0 0 1 ${at(Math.max(n, 46), aim + w)}L${at(44, aim + w)}Z`);
+    beam.setAttribute('opacity', sees ? .35 : .85);
+    found.setAttribute('x', v.x - 50); found.setAttribute('y', v.y - 50); found.setAttribute('opacity', sees ? 1 : 0);
+    const off = wrap(aim + Math.PI / 2), where = Math.abs(off) < .3 ? 'Straight ahead' : off < 0 ? 'Ahead, to the left' : 'Ahead, to the right';
+    const h = sees ? 'Heard and seen' : 'Heard, not seen yet'; if (head.textContent !== h) head.textContent = h; if (note.textContent !== where) note.textContent = where;
+  });
+}
+
 /* ---------- Self-parking car ---------- */
-{
+if ($('park')) {
   const svg = $('park'), lane = 210, R = 62, ARC = R * Math.PI / 2, IN = 70;
-  const paint = '#ffffff', dark = '#1b1d20';
+  const paint = '#ffffff', dark = '#17181b';
   const icons = {
     regular: g => el(g, 'text', { y: 13, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 600, fill: paint }, 'P'),
     electric: g => el(g, 'path', { d: 'M4 -18-12 4H-1L-4 18 12 -4H1Z', fill: paint }),
@@ -369,26 +350,18 @@ const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixT
       el(g, 'path', { d: 'M-3 -8V4H8L13 15M-3 -3H6M-7 -1A10 10 0 1 0 6 12', fill: 'none', stroke: paint, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     }
   };
-  const drawCar = (parent, body, glass) => {
-    const g = el(parent, 'g');
-    for (const x of [-30, 14]) for (const y of [-25, 19]) el(g, 'rect', { x, y, width: 16, height: 6, rx: 2, fill: '#0e0f10' });
-    el(g, 'rect', { x: -43, y: -22, width: 86, height: 44, rx: 13, fill: body });
-    el(g, 'path', { d: 'M12 -17Q22 0 12 17L3 14V-14Z M-27 -16Q-33 0-27 16L-20 13V-13Z', fill: glass });
-    el(g, 'path', { d: 'M38 -16v7M38 9v7', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' });
-    return g;
-  };
   // null means someone is already parked there.
   const plan = [[null, 'electric', null, 'regular', null], ['accessible', null, null, 'electric', 'regular']];
   const spots = plan.flatMap((row, j) => row.map((kind, i) => ({ kind, x: 100 + i * 100, dir: j ? 1 : -1 })));
   for (const y of [14, 406]) el(svg, 'path', { d: Array.from({ length: 6 }, (_, i) => `M${50 + i * 100} ${y}V${y < 200 ? 132 : 288}`).join(''), stroke: paint, 'stroke-width': 4, 'stroke-linecap': 'round' });
   for (const o of spots) {
     const cy = lane + o.dir * (R + IN);
-    if (!o.kind) { drawCar(svg, '#e6e8ea', '#858b93').setAttribute('transform', `translate(${o.x} ${cy})rotate(${o.dir * 90})`); continue; }
-    o.box = el(svg, 'rect', { x: o.x - 42, y: cy - 56, width: 84, height: 112, rx: 8, fill: dark, stroke: '#fff', 'stroke-width': 4 });
+    if (!o.kind) { drawCar(svg, '#dee8eb', '#7b8c94').setAttribute('transform', `translate(${o.x} ${cy})rotate(${o.dir * 90})`); continue; }
+    o.box = el(svg, 'rect', { x: o.x - 42, y: cy - 56, width: 84, height: 112, rx: 8, fill: dark, stroke: 'var(--spot)', 'stroke-width': 5 });
     icons[o.kind](el(svg, 'g', { transform: `translate(${o.x} ${cy})` }));
   }
   const waves = el(svg, 'path', { fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' });
-  const car = drawCar(svg, '#ee4f1a', '#f6f7f7');
+  const car = drawCar(svg, '#72b4c5', '#17181b');
   const free = spots.filter(o => o.kind);
 
   // The car drives along the lane (x), then along a quarter turn and a straight into a spot (d).
@@ -425,121 +398,10 @@ const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixT
   });
 }
 
-/* ---------- Particle filter ---------- */
-{
-  const svg = $('mcl'), N = 420, WW = 600, HH = 420, noise = 20;
-  const marks = [[70, 70], [520, 60], [540, 350], [90, 345]].map(([x, y]) => ({ x, y }));
-  const rnd = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.6;
-  const fresh = () => ({ x: Math.random() * WW, y: Math.random() * HH, q: Math.random() * 6.283 });
-  const beams = el(svg, 'path', { stroke: '#e6e8ea', 'stroke-width': 1.5, 'stroke-dasharray': '3 7', opacity: .55 });
-  for (const m of marks) el(svg, 'rect', { x: m.x - 9, y: m.y - 9, width: 18, height: 18, rx: 3, fill: '#e6e8ea', transform: `rotate(45 ${m.x} ${m.y})` });
-  const cloud = el(svg, 'path', { stroke: '#ff8a5e', 'stroke-width': 4.5, 'stroke-linecap': 'round' });
-  const bot = el(svg, 'g');
-  el(bot, 'circle', { r: 17, fill: '#fff' });
-  el(bot, 'path', { d: 'M4 -7 13 0 4 7Z', fill: '#ee4f1a' });
-  const guess = el(svg, 'circle', { r: 27, fill: 'none', stroke: '#fff', 'stroke-width': 2.5 });
-  let r = { x: 300, y: 300, q: 0 }, ps = Array.from({ length: N }, fresh), t = 0, g = { x: 300, y: 210 };
-  const drive = (o, d, turn) => { o.q += turn; o.x += d * Math.cos(o.q); o.y += d * Math.sin(o.q); };
-
-  function sense() {
-    const z = marks.map(m => Math.hypot(m.x - r.x, m.y - r.y) + rnd() * 6);
-    let sum = 0, best = 0;
-    for (const p of ps) {
-      let e = 0;
-      marks.forEach((m, i) => { e += (Math.hypot(m.x - p.x, m.y - p.y) - z[i]) ** 2; });
-      p.w = Math.exp(-e / (2 * noise * noise * 4)) + 1e-12;
-      sum += p.w; best = Math.max(best, p.w);
-    }
-    // If nothing fits, scatter more fresh guesses: that is how it recovers.
-    const lost = best < .3 ? .35 : .015;
-    const next = [];
-    let c = ps[0].w, i = 0;
-    const jump = sum / N, u = Math.random() * jump;
-    for (let k = 0; k < N; k++) {
-      while (u + k * jump > c && i < N - 1) c += ps[++i].w;
-      next.push(Math.random() < lost ? fresh() : { x: ps[i].x + rnd() * 5, y: ps[i].y + rnd() * 5, q: ps[i].q + rnd() * .12 });
-    }
-    ps = next;
-  }
-  svg.addEventListener('click', e => { const p = local(svg, e); r.x = clamp(p.x, 40, 560); r.y = clamp(p.y, 40, 380); r.q = Math.random() * 6.283; });
-  const step = dt => {
-    t += dt;
-    // Wander, steering back to the middle near the walls.
-    const edge = r.x < 110 || r.x > 490 || r.y < 100 || r.y > 320;
-    const turn = (edge ? clamp(wrap(Math.atan2(210 - r.y, 300 - r.x) - r.q), -1, 1) * 1.6 : .5 * Math.sin(t * .7)) * dt;
-    drive(r, 46 * dt, turn);
-    for (const p of ps) drive(p, 46 * dt, turn);
-    if ((step.since = (step.since || 0) + dt) > .16) { step.since = 0; sense(); }
-    // Median is steady even with a few stray guesses.
-    const mid = k => ps.map(p => p[k]).sort((a, b) => a - b)[N >> 1];
-    g.x += (mid('x') - g.x) * ease(8, dt); g.y += (mid('y') - g.y) * ease(8, dt);
-    cloud.setAttribute('d', ps.map(p => `M${p.x.toFixed(1)} ${p.y.toFixed(1)}h.01`).join(''));
-    beams.setAttribute('d', marks.map(m => `M${r.x} ${r.y}L${m.x} ${m.y}`).join(''));
-    bot.setAttribute('transform', `translate(${r.x} ${r.y})rotate(${r.q * 180 / Math.PI})`);
-    guess.setAttribute('cx', g.x); guess.setAttribute('cy', g.y);
-  };
-  for (let i = 0; i < 40; i++) step(.03);
-  animate(svg, step);
-}
-
-/* ---------- Badminton ---------- */
-{
-  const svg = $('rally'), floor = 262, ink = 'var(--ink)';
-  el(svg, 'rect', { class: 'bench', y: floor, width: 900, height: 38, rx: 6 });
-  el(svg, 'rect', { class: 'edge', y: floor, width: 900, height: 6, rx: 3 });
-  const mesh = Array.from({ length: 6 }, (_, i) => `M438 ${150 + i * 12}h24`).join('') + 'M446 150v60M454 150v60';
-  el(svg, 'path', { d: mesh, stroke: ink, 'stroke-width': 1.5, opacity: .5 });
-  el(svg, 'path', { d: `M438 ${floor}V146M462 ${floor}V146M434 148h32`, stroke: ink, 'stroke-width': 5, 'stroke-linecap': 'round' });
-  const bots = [1, -1].map(dir => {
-    const g = el(svg, 'g');
-    const f = el(g, 'g', { transform: `scale(${dir} 1)` });
-    for (const x of [-30, 0, 30]) { el(f, 'circle', { cx: x, cy: -13, r: 13, class: 'dark' }); el(f, 'circle', { cx: x, cy: -13, r: 5, fill: '#fff' }); }
-    el(f, 'rect', { x: -48, y: -52, width: 96, height: 32, rx: 9, class: 'joint' });
-    el(f, 'rect', { x: -24, y: -104, width: 40, height: 56, rx: 8, class: 'metal' });
-    el(f, 'rect', { x: -26, y: -134, width: 50, height: 32, rx: 10, class: 'metal' });
-    el(f, 'rect', { x: -8, y: -126, width: 28, height: 15, rx: 7, fill: '#1b1d20' });
-    el(f, 'circle', { cx: 11, cy: -118.5, r: 4, fill: '#c3c7cc' });
-    const arm = el(f, 'g');
-    el(arm, 'path', { d: 'M0 0L34 -14L52 -34', fill: 'none', stroke: 'var(--red)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    el(arm, 'ellipse', { cx: 68, cy: -56, rx: 17, ry: 24, fill: '#fff', 'fill-opacity': .55, stroke: ink, 'stroke-width': 4, transform: 'rotate(38 68 -56)' });
-    return { g, arm, dir, x: dir > 0 ? 150 : 750, home: dir > 0 ? 150 : 750, swing: 0 };
-  });
-  const bird = el(svg, 'g');
-  el(bird, 'path', { d: 'M-4 -6L-24 -13V13L-4 6Z', fill: '#fff', stroke: '#1b1d20', 'stroke-width': 2, 'stroke-linejoin': 'round' });
-  el(bird, 'circle', { r: 7, class: 'joint' });
-  // One shot flies from a to b, both at racket height.
-  const Y0 = floor - 142;
-  let who = 0, u = 0, a = 218, b = 682, smash = false, now = false, trail = el(svg, 'path', { fill: 'none', stroke: 'var(--red)', 'stroke-width': 3, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });
-  svg.addEventListener('click', () => smash = true);
-  const pos = k => ({ x: a + (b - a) * k, y: Y0 - (now ? 26 : 96) * 4 * k * (1 - k) });
-  animate(svg, dt => {
-    u += dt / (now ? .5 : 1.35);
-    if (u >= 1) {
-      u = 0; who = 1 - who; a = b;
-      bots[who].swing = 1;
-      const r = bots[1 - who];
-      b = r.home + r.dir * 68 + (Math.random() - .5) * 110;
-      now = smash; smash = false;
-    }
-    const p = pos(u), n = pos(Math.min(u + .02, 1.02));
-    bird.setAttribute('transform', `translate(${p.x} ${p.y})rotate(${Math.atan2(n.y - p.y, n.x - p.x) * 180 / Math.PI})`);
-    const back = Array.from({ length: 8 }, (_, i) => pos(Math.max(0, u - .02 - i * .022)));
-    trail.setAttribute('d', 'M' + back.map(q => `${q.x} ${q.y}`).join('L'));
-    bots.forEach((o, i) => {
-      const want = i === who ? o.home : b - o.dir * 68;
-      o.x += (want - o.x) * ease(now ? 9 : 4, dt);
-      o.swing *= Math.exp(-6 * dt);
-      const wind = i !== who ? clamp((u - .6) / .4, 0, 1) : 0;
-      o.g.setAttribute('transform', `translate(${o.x} ${floor})`);
-      o.arm.setAttribute('transform', `translate(0 -88)rotate(${-28 * wind + 34 * o.swing * (1 - o.swing) * 4})`);
-    });
-  });
-}
-
 /* ---------- Photo: blocks that clear from wherever you touch ---------- */
-{
+if ($('me')) {
   const me = $('me'), c = me.querySelector('canvas'), ctx = c.getContext('2d'), Q = 25, SOFT = 220, FULL = 1330 + SOFT;
-  const colors = ['#1b1d20', '#3a3e44', '#6b7078', '#959ba2', '#c9ccd0', '#f3f4f5'];
+  const colors = ['#17181b', '#33434a', '#647880', '#8fa1a8', '#c2d0d5', '#f4f7f8'];
   // One digit per block, dark to light, made from me.webp. If the photo changes, this must too.
   const rows = [
     '....................................',
@@ -593,7 +455,7 @@ const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixT
         const k = r ? clamp((Math.hypot(x - from.x, y - from.y) - r + SOFT) / SOFT, 0, 1) : 1;
         if (!k) continue;
         // Empty blocks hide the photo's soft edge until they clear.
-        ctx.fillStyle = row[i] === '.' ? '#c3c7cc' : colors[row[i]];
+        ctx.fillStyle = row[i] === '.' ? '#dee8eb' : colors[row[i]];
         const s = Q * k + (k === 1 ? .5 : 0);
         ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
@@ -601,39 +463,14 @@ const local = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixT
   });
   const set = (on, e) => {
     if (on && r === 0 && e && e.clientX) { const b = me.getBoundingClientRect(); from = { x: (e.clientX - b.left) / b.width * 900, y: (e.clientY - b.top) / b.height * 975 }; }
-    open = on; me.setAttribute('aria-pressed', on); wake();
+    open = on; me.setAttribute('aria-pressed', on); hint(); wake();
   };
-  me.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') set(true, e); });
-  me.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') set(false); });
-  me.addEventListener('click', e => { if (e.pointerType !== 'mouse') set(!open, e); });
-}
-
-/* ---------- Footer robot: watches the cursor and waves ---------- */
-{
-  const svg = $('pal'), foot = $('contact');
-  el(svg, 'ellipse', { cx: 180, cy: 278, rx: 130, ry: 10, fill: '#000', opacity: .25 });
-  const wave = el(svg, 'g');
-  el(wave, 'path', { d: 'M0 0L34 -26L40 -74', fill: 'none', stroke: '#e6e8ea', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-  el(wave, 'path', { d: 'M26 -98V-80Q40 -66 54 -80V-98', fill: 'none', stroke: '#ee4f1a', 'stroke-width': 9, 'stroke-linecap': 'round' });
-  el(svg, 'path', { d: 'M96 92V30', stroke: '#e6e8ea', 'stroke-width': 5, 'stroke-linecap': 'round' });
-  el(svg, 'path', { d: 'M97 26l44 14-44 14z', fill: '#ee4f1a', class: 'blink' });
-  el(svg, 'rect', { x: 66, y: 100, width: 210, height: 142, rx: 34, fill: '#fff' });
-  el(svg, 'path', { d: 'M66 196h210v12a34 34 0 0 1-34 34H100a34 34 0 0 1-34-34z', fill: '#e6e8ea' });
-  el(svg, 'rect', { x: 76, y: 84, width: 190, height: 26, rx: 13, fill: '#ee4f1a' });
-  el(svg, 'rect', { x: 92, y: 122, width: 158, height: 66, rx: 26, fill: '#1b1d20' });
-  const eyes = [138, 204].map(x => { const g = el(svg, 'g'); el(g, 'ellipse', { rx: 13, ry: 15, fill: '#c3c7cc' }); return { g, x }; });
-  for (const x of [104, 171, 238]) { el(svg, 'circle', { cx: x, cy: 250, r: 28, fill: '#0e0f10' }); el(svg, 'circle', { cx: x, cy: 250, r: 10, fill: '#e6e8ea' }); }
-  let look = { x: 0, y: 0 }, go = { x: -1, y: 0 }, t = 0;
-  const wake = animate(svg, dt => {
-    t += dt;
-    look.x += (go.x - look.x) * ease(9, dt); look.y += (go.y - look.y) * ease(9, dt);
-    const shut = t % 3.7 < .13 ? .1 : 1;
-    for (const e of eyes) e.g.setAttribute('transform', `translate(${e.x + look.x * 20} ${155 + look.y * 13})scale(1 ${shut})`);
-    wave.setAttribute('transform', `translate(270 150)rotate(${8 + 13 * Math.sin(t * 5) * (Math.sin(t * .9) > -.2 ? 1 : 0)})`);
-  });
-  foot.addEventListener('pointermove', e => {
-    const p = local(svg, e), dx = p.x - 171, dy = p.y - 155, d = Math.max(Math.hypot(dx, dy), 60);
-    go = { x: dx / d, y: dy / d }; wake();
-  });
+  // Blocks until you hover with a mouse, tap, or press it from the keyboard.
+  const hint = () => { $('me-say').textContent = matchMedia('(hover: hover)').matches ? 'Hover to see me' : `Tap to ${open ? 'pixelate' : 'see'} me`; };
+  let mouse = false;
+  me.addEventListener('pointerenter', e => { mouse = e.pointerType === 'mouse'; if (mouse) set(true, e); });
+  me.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { mouse = false; set(false); } });
+  me.addEventListener('click', e => { if (!mouse || !e.detail) set(!open, e); });
+  hint();
 }
 }

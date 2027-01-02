@@ -1,0 +1,38 @@
+<mujoco model="rover">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" integrator="implicitfast" iterations="6" ls_iterations="8"/>
+  <default><geom contype="0" conaffinity="0" mass="0"/></default>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 .1" contype="0" conaffinity="1" friction="1 .01 .001"/>
+    <body name="rover" pos="0 0 .055">
+      <freejoint/>
+      <geom name="tub" type="box" pos="0 0 .075" size=".165 .1 .06" mass="3"/>
+      <geom name="lid" type="box" pos="0 0 .15" size=".17 .105 .018" mass=".4"/>
+      <geom name="bumper" type="cylinder" pos="0 0 .09" size=".18 .07" contype="4" conaffinity="0" friction=".2 .01 .001"/>
+      <geom name="skid_a" type="sphere" pos=".115 0 -.035" size=".0195" contype="1" friction=".01 .001 .0001" priority="1"/>
+      <geom name="skid_b" type="sphere" pos="-.115 0 -.035" size=".0195" contype="1" friction=".01 .001 .0001" priority="1"/>
+      <body name="left" pos="0 .125 0">
+        <joint name="left" axis="0 1 0" damping=".01" armature=".004"/>
+        <geom name="wheel_l" type="cylinder" size=".055 .016" zaxis="0 1 0" mass=".25" contype="1"/>
+      </body>
+      <body name="right" pos="0 -.125 0">
+        <joint name="right" axis="0 1 0" damping=".01" armature=".004"/>
+        <geom name="wheel_r" type="cylinder" size=".055 .016" zaxis="0 1 0" mass=".25" contype="1"/>
+      </body>
+    </body>
+    <!-- pillars are moved by the page; training works out the distances itself -->
+    <body name="pillar0" mocap="true" pos="40 40 .15"><geom name="pillar0" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar1" mocap="true" pos="41 40 .15"><geom name="pillar1" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar2" mocap="true" pos="42 40 .15"><geom name="pillar2" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar3" mocap="true" pos="43 40 .15"><geom name="pillar3" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar4" mocap="true" pos="44 40 .15"><geom name="pillar4" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar5" mocap="true" pos="45 40 .15"><geom name="pillar5" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar6" mocap="true" pos="46 40 .15"><geom name="pillar6" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar7" mocap="true" pos="47 40 .15"><geom name="pillar7" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+    <body name="pillar8" mocap="true" pos="48 40 .15"><geom name="pillar8" type="cylinder" size=".1 .15" conaffinity="4"/></body>
+  </worldbody>
+  <actuator>
+    <velocity joint="left" kv=".35" forcerange="-2.5 2.5" ctrlrange="-15 15"/>
+    <velocity joint="right" kv=".35" forcerange="-2.5 2.5" ctrlrange="-15 15"/>
+  </actuator>
+</mujoco>
